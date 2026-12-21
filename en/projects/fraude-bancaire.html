@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does a badly tuned fraud detector cost?</title>
+<meta name="description" content="With a €5 review fee, which transactions should be flagged?">
+<meta property="og:title" content="What does a badly tuned fraud detector cost?">
+<meta property="og:description" content="With a €5 review fee, which transactions should be flagged?">
+<meta property="og:image" content="https://ermilsonn-derys1.github.io/assets/photo.jpg">
+<link rel="alternate" hreflang="fr" href="../../projets/fraude-bancaire.html">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<nav>
+<a href="../../en/index.html">Ermilsonn Derys</a>
+<a href="../../en/index.html#projets">Projects</a>
+<a href="../../en/index.html#parcours">Background</a>
+<a href="mailto:ermilsonnderys@gmail.com">Contact</a>
+<a href="../../projets/fraude-bancaire.html" lang="fr">Français</a>
+</nav>
+<article>
+<h1>What does a badly tuned fraud detector cost?</h1>
+<p class="chapo">Out of 56,746 payments, the model flags 52 transactions. Of those, 49 are fraudulent. Changing the decision threshold makes a difference of several thousand euros.</p>
+<div class="chiffres"><div><b>€3,597</b>lost with the chosen threshold, against €7,728 with no model</div><div><b>49 / 74</b>frauds caught in the test set</div><div><b>94%</b>of alerts were real frauds</div></div>
+<figure><figcaption>Cost on the test transactions, in euros</figcaption><svg viewBox="0 0 460 196" role="img" aria-label="Cost on the test transactions, in euros"><rect x="190.0" y="10" width="196.0" height="48" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Default threshold (0.5) : €10,211</title></rect><text x="180" y="39.0" text-anchor="end">Default threshold (0.5)</text><text x="394.0" y="39.0" class="fort">€10,211</text><rect x="190.0" y="70" width="148.3" height="48" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>No model : €7,728</title></rect><text x="180" y="99.0" text-anchor="end">No model</text><text x="346.3" y="99.0" class="fort">€7,728</text><rect x="190.0" y="130" width="69.0" height="48" fill="#e0243a" stroke="#111" stroke-width="2"><title>Chosen threshold : €3,597</title></rect><text x="180" y="159.0" text-anchor="end">Chosen threshold</text><text x="267.0" y="159.0" class="fort">€3,597</text></svg></figure>
+<h2>The cost of an alert</h2><p>Without checks, the 74 fraudulent transactions cost €7,727.67. At a threshold of 0.5, checks and missed fraud cost €10,211.30. I used an earlier period to find the threshold that minimised the combined cost.</p><h2>Model selection</h2><p>I split transactions in time order. Logistic regression with C = 1 tied with C = 10 on validation cost. I kept the stronger penalty. The script then scores only that model on the test period.</p><h2>Review costs</h2><p>The 0.5 threshold catches 66 of 74 frauds but generates 1,508 false alerts. At €5 per review, reviews alone cost €7,870, more than all fraud losses in the period.</p><h2>Review capacity</h2><p>At €1 per check, 285 alerts identify 63 fraudulent payments. At €5, 52 alerts identify 49. The savings assume each review recovers the full fraudulent amount. That assumption needs testing on a new period.</p><h2>Where it comes from</h2><p>A solo project from my master’s degree, started in November 2025.</p><h2 class="grand">Full report (in French)</h2>
+<div class="sommaire"><b>Contents</b><ol><li><a href="#constitution-des-trois-echantillons">Constitution des trois échantillons</a></li><li><a href="#du-score-au-montant-perdu">Du score au montant perdu</a></li><li><a href="#reglage-sur-la-validation">Réglage sur la validation</a></li><li><a href="#verification-sur-la-derniere-periode">Vérification sur la dernière période</a></li><li><a href="#sensibilite-au-prix-dune-verification">Sensibilité au prix d’une vérification</a></li><li><a href="#pourquoi-autant-dalertes-au-seuil-de-05">Pourquoi autant d’alertes au seuil de 0,5 ?</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#sources-et-calculs">Sources et calculs</a></li></ol></div>
+<div class="rapport" lang="fr"><p>Une banque reçoit deux paiements suspects, l’un de 2 €, l’autre de 300 €. Si une vérification coûte 5 €, contrôler le premier paiement coûte déjà plus que ce que la banque peut récupérer. Sur le second, une vérification peut éviter une perte importante. J’ai voulu traduire cette différence dans le choix des opérations à contrôler.</p>
+<p>Le modèle attribue à chaque paiement un nombre compris entre 0 et 1, son score. Plus le score est élevé, plus l’opération paraît suspecte. Je fixe ensuite un seuil à partir duquel le service de contrôle reçoit une alerte. Avec le seuil de 0,5, je retrouve 66 des 74 fraudes du test. Le seul coût des vérifications dépasse pourtant le montant de toutes les fraudes de la période.</p>
+<p>Pour comprendre ce résultat, j’ai séparé deux décisions. La première consiste à classer les paiements par ordre de suspicion. La seconde fixe le nombre d’alertes que ce classement justifie au prix retenu.</p>
+<p>À partir de quel score a-t-on intérêt à contrôler un paiement, compte tenu des sommes que l’on peut effectivement récupérer ?</p>
+<h2 id="constitution-des-trois-echantillons">Constitution des trois échantillons</h2>
+<p>Une ligne correspond à un paiement. Je dispose du temps écoulé depuis la première opération, du montant, de 28 variables transformées et de l’indicateur de fraude. Les 284 807 lignes de départ contiennent 492 fraudes. Après suppression des lignes identiques, il en reste 473. Le choix de supprimer les doublons concerne donc aussi 19 fraudes. Sans identifiant d’opération, je ne peux pas établir que les 19 correspondaient toutes à des erreurs d’enregistrement.</p>
+<p>Les fraudes représentent environ 0,17 % des lignes initiales. Une règle qui accepterait tous les paiements aurait donc raison dans 99,83 % des cas. Pour savoir si une alerte est utile, je calcule la proportion d’alertes qui correspondent à une fraude, appelée précision. Le rappel répond à la question inverse. Parmi les fraudes réelles, quelle proportion ai-je retrouvée ?</p>
+<p>Je réserve les premières transactions à l’apprentissage des relations entre les variables et la fraude. La période suivante, dite de validation, sert à comparer les modèles et les seuils. La dernière période sert à chiffrer le coût de la décision déjà prise.</p>
+<p>J’ai utilisé le temps pour ordonner les paiements. Les coupures sont fixées à 60 et 80 % des lignes, puis ramenées au premier paiement de la seconde concernée. Le temps reste en dehors des variables du modèle. La période couvre moins de deux jours, ce qui donne peu de recul pour apprendre un effet horaire reproductible.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 29 à 38</p>
+<pre><code class="language-python">def decouper(df, entrainement=0.6, validation=0.2):
+    &quot;&quot;&quot;Découpage chronologique : on prédit toujours des transactions postérieures.&quot;&quot;&quot;
+    a = int(len(df) * entrainement)
+    b = int(len(df) * (entrainement + validation))
+    if not df.Time.is_monotonic_increasing or not 0 &lt; a &lt; b &lt; len(df):
+        raise ValueError(&quot;Vérifier le tri temporel et les proportions&quot;)
+    a, b = df.Time.searchsorted([df.Time.iloc[a], df.Time.iloc[b]])
+    if not 0 &lt; a &lt; b:
+        raise ValueError(&quot;Trop peu de dates distinctes&quot;)
+    return df.iloc[:a], df.iloc[a:b], df.iloc[b:]
+</code></pre>
+<p>Si la ligne de coupure correspond à la deuxième transaction d’une même seconde, searchsorted renvoie la position de la première. Les deux opérations passent donc ensemble dans le bloc suivant. La proportion de 60 % reste indicative.</p>
+<p>Tableau 1. Répartition chronologique après dédoublonnage.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Période</th>
+<th>Paiements</th>
+<th>Fraudes</th>
+<th>Montant fraudé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apprentissage</td>
+<td>170 235</td>
+<td>342</td>
+<td>38 632,63 €</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>56 745</td>
+<td>57</td>
+<td>12 231,09 €</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>56 746</td>
+<td>74</td>
+<td>7 727,67 €</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les deux derniers blocs ont presque la même taille. Il y a 17 fraudes de plus dans le test, pour un montant inférieur de 4 503,42 €. Une méthode qui retrouve une plus grande proportion des fraudes peut donc laisser passer davantage d’argent.</p>
+<h2 id="du-score-au-montant-perdu">Du score au montant perdu</h2>
+<p>Je note y la classe réelle, m le montant et s le score. La règle de décision consiste à vérifier les opérations dont le score atteint le seuil t. Dans un premier temps, je suppose qu’une vérification coûte c euros, quel que soit le paiement, et qu’elle permet de récupérer intégralement le montant d’une fraude.</p>
+<div class="formule"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>m</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mspace width="0.167em" /><msub><mrow><mn mathvariant="bold">1</mn></mrow><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo>&#x0002B;</mo><mi>c</mi><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mrow><mn mathvariant="bold">1</mn></mrow><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x02265;</mo><mi>t</mi></mrow></msub><mo>&#x0002E;</mo></mrow></math></div>
+<p>Extrait de <code>fraude.py</code>, lignes 47 à 48</p>
+<pre><code class="language-python">def cout(y, montant, alerte, prix=COUT_VERIFICATION):
+    return montant[(y == 1) &amp; ~alerte].sum() + prix * alerte.sum()
+</code></pre>
+<p>La première somme ne porte que sur les fraudes manquées. La seconde comprend toutes les alertes, y compris celles qui sont justifiées. En soustrayant ce coût à la perte sans contrôle, on obtient le gain de la règle.</p>
+<div class="formule"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>G</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mi>i</mi><mspace width="0.167em" /><mi>:</mi><mspace width="0.167em" /><msub><mi>s</mi><mi>i</mi></msub><mo>&#x02265;</mo><mi>t</mi></mrow></munder><mo stretchy="false">&#x00028;</mo><msub><mi>m</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>Cette seconde écriture m’a servi à revoir le code. Au départ je parcourais 2 000 quantiles situés dans les 10 % de scores les plus élevés. Si le meilleur seuil tombe entre deux quantiles, je ne l’évalue pas. Il manque aussi la possibilité de ne contrôler personne. Il suffit en fait de regrouper les gains par score, de les trier une fois et de les additionner progressivement.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 51 à 58</p>
+<pre><code class="language-python">def meilleur_seuil(y, montant, score, prix=COUT_VERIFICATION):
+    &quot;&quot;&quot;Tester les scores distincts, sans séparer les ex æquo. Zéro alerte est possible.&quot;&quot;&quot;
+    gain = pd.Series(montant * y - prix, index=score)
+    par_score = gain.groupby(level=0).sum().sort_index(ascending=False)
+    gain_cumule = par_score.cumsum()
+    if gain_cumule.max() &lt;= 0:
+        return float(&quot;inf&quot;)  # aucun score ne déclenche de vérification
+    return gain_cumule.idxmax()
+</code></pre>
+<p>Le regroupement a son importance. Deux paiements ayant le même score doivent entrer simultanément dans la somme. Sinon le programme pourrait retenir un coût qu’aucun seuil ne permet d’obtenir. Le test sur le maximum couvre le cas où le service de contrôle coûterait plus cher que les sommes récupérées.</p>
+<p>Pour vérifier cette règle, j’ai pris quatre paiements. Les deux premiers sont légitimes. Les deux autres sont des fraudes de 300 et 2 €. Les trois premiers reçoivent le même score.</p>
+<p>Extrait de <code>test_fraude.py</code>, lignes 5 à 6</p>
+<pre><code class="language-python">y = np.array([0, 0, 1, 1])
+montant = np.array([10.0, 20.0, 300.0, 2.0])
+</code></pre>
+<p>Extrait de <code>test_fraude.py</code>, lignes 25 à 29</p>
+<pre><code class="language-python">def test_seuil_exhaustif_avec_ex_aequo():
+    score = np.array([0.8, 0.8, 0.8, 0.2])
+    s = meilleur_seuil(y, montant, score, 10)
+    assert cout(y, montant, score &gt;= s, 10) == 32
+    assert meilleur_seuil(y, montant, score, 200) &gt; 1
+</code></pre>
+<p>À 10 € par contrôle, le seuil de 0,8 coûte 3 × 10 + 2 = 32 €, contre 40 € à 0,2. À 200 €, les trois contrôles coûteraient 600 € pour une perte maximale de 302 €. Le seuil infini ne déclenche aucune alerte.</p>
+<h2 id="reglage-sur-la-validation">Réglage sur la validation</h2>
+<p>La régression logistique combine les informations du paiement en donnant un coefficient à chacune. Un arbre de décision sépare les paiements par une suite de questions, par exemple selon que le montant dépasse ou non une valeur. Une forêt fait la moyenne des scores de nombreux arbres. Le gradient boosting ajoute les arbres un par un en tenant compte des erreurs précédentes.</p>
+<p>Pour la logistique, je retire à chaque variable sa moyenne puis je divise par son écart-type. Les deux valeurs sont calculées sur le bloc d’apprentissage. La pénalisation agit alors sur des coefficients exprimés à des échelles comparables. Une petite valeur de C impose une pénalisation plus forte. Je reprends ensuite les ajustements en limitant les paiements ordinaires à vingt par fraude dans l’apprentissage.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 62 à 66</p>
+<pre><code class="language-python">candidats = {}
+for c in (0.01, 0.1, 1, 10):
+    candidats[f&quot;Logistique C={c}&quot;] = make_pipeline(
+        StandardScaler(), LogisticRegression(C=c, max_iter=1000, class_weight=&quot;balanced&quot;)
+    )
+</code></pre>
+<p>La pondération des classes s’applique au moment d’estimer les coefficients. Le prix d’une vérification intervient ensuite dans le choix du seuil. Cela me permet d’étudier plusieurs prix avec un seul ajustement par modèle.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 110 à 121</p>
+<pre><code class="language-python">meilleur = None
+for groupe, donnees in [(&quot;complet&quot;, train), (&quot;sous-échantillonné&quot;, sous_echantillonner(train))]:
+    for nom, modele in modeles().items():
+        modele.fit(donnees[variables], donnees.Class)
+        score = modele.predict_proba(valid[variables])[:, 1]
+        seuil = meilleur_seuil(valid.Class.to_numpy(), valid.Amount.to_numpy(), score)
+        ligne = {&quot;modele&quot;: nom, &quot;entrainement&quot;: groupe,
+                 &quot;ap_validation&quot;: average_precision_score(valid.Class, score),
+                 **evaluer(valid, score, seuil, COUT_VERIFICATION)}
+        lignes.append(ligne)
+        if meilleur is None or ligne[&quot;cout&quot;] &lt; meilleur[&quot;cout&quot;]:
+            meilleur, final, score_valid = ligne, modele, score
+</code></pre>
+<p>Pour chaque candidat, la colonne d’indice 1 contient les scores de la classe frauduleuse. Le calcul du seuil et celui du coût utilisent les mêmes 57 fraudes de validation. Le coût ainsi obtenu sert à choisir le modèle. Pour estimer ce que va coûter cette décision sur d’autres paiements, je dois changer de période.</p>
+<p>Tableau 2. Extrait de la validation, avec une vérification facturée 5 €.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Données</th>
+<th>Précision moyenne</th>
+<th>Coût minimal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logistique, C = 0,01</td>
+<td>Toutes</td>
+<td>0,7463</td>
+<td>4 786,86 €</td>
+</tr>
+<tr>
+<td>Logistique, C = 0,1</td>
+<td>Toutes</td>
+<td>0,7714</td>
+<td>4 701,86 €</td>
+</tr>
+<tr>
+<td>Logistique, C = 1</td>
+<td>Toutes</td>
+<td>0,7727</td>
+<td>4 691,86 €</td>
+</tr>
+<tr>
+<td>Logistique, C = 10</td>
+<td>Toutes</td>
+<td>0,7730</td>
+<td>4 691,86 €</td>
+</tr>
+<tr>
+<td>Forêt</td>
+<td>Toutes</td>
+<td>0,7655</td>
+<td>4 704,86 €</td>
+</tr>
+<tr>
+<td>Boosting</td>
+<td>Toutes</td>
+<td>0,7561</td>
+<td>4 730,86 €</td>
+</tr>
+<tr>
+<td>Logistique, C = 1</td>
+<td>Réduites</td>
+<td>0,6461</td>
+<td>4 880,09 €</td>
+</tr>
+</tbody>
+</table></div>
+<p>La précision moyenne pondère les précisions successives par les gains de rappel. Elle donne un léger avantage à C = 10 sur C = 1, avec 0,77304 contre 0,77267. Les deux réglages coûtent pourtant 4 691,86 €. La comparaison des coûts étant stricte dans la boucle, je garde le premier des deux réglages essayés, C = 1. L’écart avec la forêt est de 13 € sur 57 fraudes. Une seule transaction suffit à remettre ce classement en cause.</p>
+<h2 id="verification-sur-la-derniere-periode">Vérification sur la dernière période</h2>
+<p>J’ai d’abord gardé le coût à 5 € pour toutes les règles. Cela permet d’isoler l’effet du seuil. La règle de la troisième ligne a été réglée en supposant un prix de 1 €, puis facturée ici à 5 € comme les autres.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 77 à 85</p>
+<pre><code class="language-python">def evaluer(df, score, seuil, prix):
+    alerte = score &gt;= seuil
+    y = df.Class.to_numpy()
+    vrais = int(y[alerte].sum())
+    return {
+        &quot;prix&quot;: prix, &quot;seuil&quot;: seuil, &quot;alertes&quot;: int(alerte.sum()), &quot;fraudes_trouvees&quot;: vrais,
+        &quot;precision&quot;: vrais / max(alerte.sum(), 1), &quot;rappel&quot;: vrais / y.sum(),
+        &quot;cout&quot;: cout(y, df.Amount.to_numpy(), alerte, prix),
+    }
+</code></pre>
+<p>Je déduis le nombre de fausses alertes en soustrayant les fraudes détectées du nombre de contrôles. Quand aucune alerte n’est déclenchée, la précision est mathématiquement indéfinie. La division par le maximum entre 1 et le nombre d’alertes renvoie alors zéro par convention.</p>
+<p>Tableau 3. Décomposition des pertes sur le test à prix de contrôle constant.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Règle</th>
+<th>Alertes</th>
+<th>Fraudes manquées</th>
+<th>Pertes en €</th>
+<th>Contrôles en €</th>
+<th>Total en €</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucune</td>
+<td>0</td>
+<td>74</td>
+<td>7 727,67</td>
+<td>0</td>
+<td>7 727,67</td>
+</tr>
+<tr>
+<td>Seuil 0,5</td>
+<td>1 574</td>
+<td>8</td>
+<td>2 341,30</td>
+<td>7 870</td>
+<td>10 211,30</td>
+</tr>
+<tr>
+<td>Réglée à 1 €</td>
+<td>285</td>
+<td>11</td>
+<td>2 367,28</td>
+<td>1 425</td>
+<td>3 792,28</td>
+</tr>
+<tr>
+<td>Réglée à 5 €</td>
+<td>52</td>
+<td>25</td>
+<td>3 336,68</td>
+<td>260</td>
+<td>3 596,68</td>
+</tr>
+</tbody>
+</table></div>
+<p>La règle à 5 € déclenche trois fausses alertes. Sa précision vaut 49/52, soit 94,2 %, et son rappel 49/74, soit 66,2 %. Le seuil retenu est voisin de 0,9999917. J’ai conservé sa précision dans le CSV car l’arrondi à quatre décimales donnait 1. La pondération des classes à l’apprentissage empêche par ailleurs d’interpréter directement ce score comme une probabilité de fraude.</p>
+<figure class="image"><img src="../../assets/rapports/fraude-bancaire-analyse_rapport.png" alt="Coût des contrôles et montant non récupéré, à 5 € la vérification." loading="lazy"><figcaption>Coût des contrôles et montant non récupéré, à 5 € la vérification.</figcaption></figure>
+<p>En passant de 52 à 285 contrôles, on retrouve 14 fraudes de plus pour un montant de 969,40 €. Chaque contrôle supplémentaire rapporte donc en moyenne 969,40 / 233, soit 4,16 €. Cela explique pourquoi, à 5 €, il vaut mieux s’arrêter à 52 dans cette comparaison. Ce calcul est fait après observation des résultats. Il ne sert pas à fixer un nouveau seuil sur le test.</p>
+<h2 id="sensibilite-au-prix-dune-verification">Sensibilité au prix d’une vérification</h2>
+<p>J’ai enfin fait varier le prix à la fois sur la validation, pour choisir le seuil, et sur le test, pour calculer la facture. Les coefficients du modèle restent fixés.</p>
+<p>Extrait de <code>fraude.py</code>, lignes 125 à 127</p>
+<pre><code class="language-python">seuils = {prix: meilleur_seuil(valid.Class.to_numpy(), valid.Amount.to_numpy(), score_valid, prix)
+          for prix in (1, 5, 10, 20)}
+score = final.predict_proba(test[variables])[:, 1]
+</code></pre>
+<p>Les quatre seuils sont calculés avant le premier appel au modèle sur le test. En particulier, la facture à 20 € répond à la question de ce que devient la règle du modèle choisi à 5 € lorsque le prix du contrôle change. Un autre modèle pourrait être préférable si on reprenait aussi la sélection à 20 €.</p>
+<p>Tableau 4. Application des quatre hypothèses de coût.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Prix</th>
+<th>Seuil</th>
+<th>Alertes</th>
+<th>Fraudes détectées</th>
+<th>Coût total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 €</td>
+<td>0,8908905</td>
+<td>285</td>
+<td>63</td>
+<td>2 652,28 €</td>
+</tr>
+<tr>
+<td>5 €</td>
+<td>0,9999917</td>
+<td>52</td>
+<td>49</td>
+<td>3 596,68 €</td>
+</tr>
+<tr>
+<td>10 €</td>
+<td>0,9999917</td>
+<td>52</td>
+<td>49</td>
+<td>3 856,68 €</td>
+</tr>
+<tr>
+<td>20 €</td>
+<td>0,9999917</td>
+<td>52</td>
+<td>49</td>
+<td>4 376,68 €</td>
+</tr>
+</tbody>
+</table></div>
+<p>De 5 à 20 €, la décision ne change pas. Pour chaque seuil possible, le coût est une droite dont la pente est le nombre d’alertes. Une même droite peut rester en dessous de toutes les autres sur plusieurs prix successifs.</p>
+<p>Entre 1 et 20 €, le nombre de contrôles passe de 285 à 52 et le rappel de 63/74 à 49/74. Entre 5 et 20 €, les 52 contrôles sont les mêmes. On peut donc retrouver les 780 € de différence entre les deux factures en multipliant 52 par 15.</p>
+<h2 id="pourquoi-autant-dalertes-au-seuil-de-05">Pourquoi autant d’alertes au seuil de 0,5 ?</h2>
+<p>Au départ, je donnais autant de poids à l’ensemble des fraudes qu’à l’ensemble des paiements ordinaires lors de l’apprentissage. Comme les fraudes sont rares, chacune pèse alors beaucoup plus qu’un paiement ordinaire. J’ai repris la régression avec C = 1 en donnant cette fois le même poids à chaque paiement. Je conserve les dates, les variables et le prix de 5 €.</p>
+<p>Extrait de <code>diagnostic.py</code>, lignes 10 à 15</p>
+<pre><code class="language-python">for poids in [&quot;balanced&quot;, None]:
+    modele = modeles()[&quot;Logistique C=1&quot;]
+    modele.set_params(logisticregression__class_weight=poids)
+    modele.fit(train[variables], train.Class)
+    scores = modele.predict_proba(valid[variables])[:, 1]
+    seuil = meilleur_seuil(valid.Class.to_numpy(), valid.Amount.to_numpy(), scores, 5)
+</code></pre>
+<p>Avec le seuil de 0,5, le nombre d’alertes passe de 1 574 à 52. La pondération décale donc fortement les scores. Si chaque score représentait une probabilité bien ajustée, leur somme donnerait le nombre attendu de fraudes. Sur le test, cette somme vaut 4 199 avec pondération et 90 sans pondération, pour 74 fraudes observées. Cette comparaison porte sur le niveau moyen. Elle ne suffit pas à vérifier les probabilités à chaque niveau de risque.</p>
+<p>J’ai ensuite recalculé le seuil sur la validation pour les deux modèles. Les seuils de la première colonne sont arrondis pour la lecture.</p>
+<p>Tableau 5. Deux ajustements de la même régression à 5 € par alerte.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Seuil</th>
+<th>Pondération</th>
+<th>Coût en validation</th>
+<th>Coût sur le test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,9999917</td>
+<td>Classes équilibrées</td>
+<td>4 691,86 €</td>
+<td>3 596,68 €</td>
+</tr>
+<tr>
+<td>0,1053716</td>
+<td>Paiements de même poids</td>
+<td>4 894,33 €</td>
+<td>3 151,26 €</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le classement s’inverse. Le modèle sans pondération coûte 202,47 € de plus en validation mais 445,42 € de moins sur le test. Il y déclenche 80 contrôles et retrouve 54 fraudes, contre 52 contrôles et 49 fraudes pour le modèle initial. Les 28 contrôles supplémentaires coûtent 140 €. Le montant non récupéré diminue de 585,42 €.</p>
+<p>J’ai réalisé ce second essai après avoir examiné les résultats du premier. Choisir maintenant la méthode qui a gagné sur cette période ferait jouer au test le rôle d’une nouvelle validation. Je garde les deux pour une comparaison sur des paiements ultérieurs.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Avec la règle initiale à 5 € par vérification, la perte diminue de 4 130,99 € sur la période. La plus grosse fraude manquée représente à elle seule 1 096,99 €, soit près du tiers du montant non récupéré. Je ne généraliserais donc pas l’économie observée à une année d’exploitation.</p>
+<p>Une première version du projet avait déjà été évaluée sur ce test. Il faudrait une nouvelle période pour confirmer le choix. Je demanderais aussi au service de contrôle quelle part d’un paiement signalé peut réellement être récupérée. Dans le calcul du gain, c’est cette fraction du montant qui devrait alors intervenir.</p>
+<h2 id="sources-et-calculs">Sources et calculs</h2>
+<p>Les commandes se lancent depuis le dossier du projet après installation des dépendances du README.</p>
+<pre><code class="language-bash">python fraude.py
+python diagnostic.py
+</code></pre>
+<ul>
+<li><a href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud">Transactions anonymisées, ULB et Worldline</a></li>
+</ul>
+<p>Le script <code>diagnostic.py</code> écrit les résultats complémentaires dans <a href="https://github.com/ermilsonn-derys1/fraude-bancaire/blob/main/resultats/diagnostic.csv">diagnostic.csv</a>.</p></div>
+<p><small>Data : Credit Card Fraud Detection, ULB Machine Learning Group, via Kaggle. Python, scikit-learn.</small></p>
+<a class="depot" href="https://github.com/ermilsonn-derys1/fraude-bancaire">See the code on GitHub</a>
+</article>
+<footer><a href="../index.html#projets">All projects</a></footer>
+</body>
+</html>

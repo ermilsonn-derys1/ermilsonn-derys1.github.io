@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting tomorrow’s electricity use</title>
+<meta name="description" content="Forecasting 24 hours from noon the previous day and comparing with RTE.">
+<meta property="og:title" content="Forecasting tomorrow’s electricity use">
+<meta property="og:description" content="Forecasting 24 hours from noon the previous day and comparing with RTE.">
+<meta property="og:image" content="https://ermilsonn-derys1.github.io/assets/photo.jpg">
+<link rel="alternate" hreflang="fr" href="../../projets/consommation-electrique.html">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<nav>
+<a href="../../en/index.html">Ermilsonn Derys</a>
+<a href="../../en/index.html#projets">Projects</a>
+<a href="../../en/index.html#parcours">Background</a>
+<a href="mailto:ermilsonnderys@gmail.com">Contact</a>
+<a href="../../projets/consommation-electrique.html" lang="fr">Français</a>
+</nav>
+<article>
+<h1>Forecasting tomorrow’s electricity use</h1>
+<p class="chapo">Between November 2025 and October 2026, my model has a mean absolute error of 1,064 MW. RTE reaches 1,061 MW after correcting for past bias.</p>
+<div class="chiffres"><div><b>1,064 MW</b>mean error over a year, on par with RTE (1,061 MW)</div><div><b>−69.5%</b>mean absolute error vs. a seven-day lag</div><div><b>89.4%</b>of hours covered against a 90% target</div></div>
+<figure><figcaption>Average error on the test year, in megawatts</figcaption><svg viewBox="0 0 460 208" role="img" aria-label="Average error on the test year, in megawatts"><rect x="190.0" y="10" width="196.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Previous week : 3,489</title></rect><text x="180" y="33.0" text-anchor="end">Previous week</text><text x="394.0" y="33.0" class="fort">3,489</text><rect x="190.0" y="58" width="82.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Ridge regression : 1,460</title></rect><text x="180" y="81.0" text-anchor="end">Ridge regression</text><text x="280.0" y="81.0" class="fort">1,460</text><rect x="190.0" y="106" width="59.6" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>RTE, bias removed : 1,061</title></rect><text x="180" y="129.0" text-anchor="end">RTE, bias removed</text><text x="257.6" y="129.0" class="fort">1,061</text><rect x="190.0" y="154" width="59.8" height="36" fill="#e0243a" stroke="#111" stroke-width="2"><title>My model : 1,064</title></rect><text x="180" y="177.0" text-anchor="end">My model</text><text x="257.8" y="177.0" class="fort">1,064</text></svg></figure>
+<h2>What I know at noon</h2><p>I use archived weather forecasts, calendar information, two-day and seven-day lags and morning demand. Adding a 14-day lag increases validation error from 1,085 to 1,142 MW, so I leave it out.</p><h2>Neighbouring hours</h2><p>Tuned boosting scores 1,085 MW across five time blocks. Shuffling hours gives 660 MW because neighbouring hours can fall into training.</p><h2>What the average hides</h2><p>Adjusted RTE performs better from November to March. Boosting leads from April to October. RTE wins by 517 MW in January and boosting by 545 MW in June.</p><h2>Seasonal uncertainty</h2><p>Past absolute errors give a 90th percentile margin of 4,032 MW in winter and 1,607 MW in summer. Coverage reaches 89.4% overall but only 85.2% in summer. Finalised demand data limit comparisons with live forecasts.</p><h2 class="grand">Full report (in French)</h2>
+<div class="sommaire"><b>Contents</b><ol><li><a href="#informations-disponibles-pour-le-jour-j">Informations disponibles pour le jour J</a></li><li><a href="#decoupage-et-verification-de-labsence-de-fuite">Découpage et vérification de l’absence de fuite</a></li><li><a href="#choix-du-modele-et-controle-dune-variable-supplementaire">Choix du modèle et contrôle d’une variable supplémentaire</a></li><li><a href="#comparaison-avec-la-prevision-de-rte">Comparaison avec la prévision de RTE</a></li><li><a href="#a-quelles-heures-la-correction-de-rte-est-elle-utile">À quelles heures la correction de RTE est-elle utile ?</a></li><li><a href="#construction-des-intervalles">Construction des intervalles</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#sources-et-calculs">Sources et calculs</a></li></ol></div>
+<div class="rapport" lang="fr"><p>Pour préparer la journée du lendemain, il faut estimer la puissance électrique que les usagers vont appeler à chaque heure. Je travaille sur la France métropolitaine hors Corse, à partir des données de Réseau de transport d’électricité (RTE). La grandeur étudiée est la puissance moyenne sur une heure, exprimée en mégawatts (MW). Si je prévois 51 000 MW et qu’il en faut 52 000, j’ai sous-estimé la demande de 1 000 MW.</p>
+<p>Dans la suite, J désigne le jour que je cherche à prévoir et J−1 la veille. J’ai choisi de produire toutes les prévisions de J en une fois, à midi la veille. Cette heure de décision change les données auxquelles je peux faire appel.</p>
+<p>Pour prévoir le mardi à 18 h, la consommation du lundi à 18 h est une valeur passée par rapport à la cible. Le lundi à midi, au moment où je dois produire les 24 prévisions du mardi, il reste pourtant six heures avant de la connaître. J’ai repris la construction des variables à partir de cette contrainte.</p>
+<p>Utiliser le relevé du lundi soir dans cet exemple introduirait une fuite d’information. Lors d’une simulation sur des données anciennes, la colonne existe déjà dans le fichier. En situation réelle, elle serait encore vide.</p>
+<p>Quelle erreur peut-on obtenir la veille à midi, et quelle marge faut-il ajouter à la prévision pour tenir compte des écarts observés selon la saison ?</p>
+<h2 id="informations-disponibles-pour-le-jour-j">Informations disponibles pour le jour J</h2>
+<p>La série de consommation vient des données éCO2mix de RTE. Les températures proviennent des archives Open-Meteo. J’ai calculé une moyenne pondérée de huit villes, avec un poids de 30 % pour Paris. Ces poids restent fixes. Ils donnent un indicateur thermique national assez simple à construire, au prix d’une perte d’information sur les écarts entre régions.</p>
+<p>J’ai utilisé la prévision de température archivée avec un décalage de deux jours. Cela permet d’employer la température prévue à chaque heure du jour J ainsi que sa moyenne quotidienne. Pour la consommation, le dernier profil journalier complet est celui de J−2. Je l’associe à J−7 pour retrouver le même jour de la semaine. Il reste alors à tenir compte de ce qui s’est produit le matin de J−1.</p>
+<p>Extrait de <code>variables.py</code>, lignes 34 à 45</p>
+<pre><code class="language-python">def historique(conso):
+    &quot;&quot;&quot;Les moyennes journalières sont décalées avant de rejoindre les heures de J.&quot;&quot;&quot;
+    jour = conso.index.normalize()
+    matin = conso[conso.index.hour &lt; 12].resample(&quot;D&quot;).mean()
+    quotidien = conso.resample(&quot;D&quot;).mean()
+    x = pd.DataFrame(index=conso.index)
+    x[&quot;conso_j2&quot;] = conso.shift(48)    # dernière journée complète
+    x[&quot;conso_j7&quot;] = conso.shift(168)   # même créneau de la semaine passée
+    x[&quot;matin_veille&quot;] = matin.shift(1).reindex(jour).to_numpy()
+    x[&quot;ecart_matin&quot;] = matin.diff(7).shift(1).reindex(jour).to_numpy()
+    x[&quot;moyenne_7j&quot;] = quotidien.rolling(7).mean().shift(2).reindex(jour).to_numpy()
+    return x
+</code></pre>
+<p>Le matin correspond aux relevés de 0 h à 11 h inclus. Sa moyenne est comparée à celle de J−8. Pour une prévision du mardi, je compare ainsi les deux derniers lundis matin. La moyenne mobile de sept jours s’arrête à J−2. Un décalage d’un seul jour inclurait la journée incomplète du lundi.</p>
+<p>Le calendrier indique l’heure, le jour de semaine et le rang du jour dans l’année. J’y ai ajouté un indicateur de jour férié et un indicateur de pont pour les lundis précédant un mardi férié et les vendredis suivant un jeudi férié. Pour tenir compte de l’inertie des bâtiments, la température est lissée avec une demi-vie de 24 heures. Les variables de chauffage et de climatisation sont les parties positives des deux écarts suivants.</p>
+<div class="formule"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>H</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mn>15</mn><mo>&#x02212;</mo><msub><mover><mi>T</mi><mo>&#x0007E;</mo></mover><mi>t</mi></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>A</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mi>T</mi><mo>&#x0007E;</mo></mover><mi>t</mi></msub><mo>&#x02212;</mo><mn>20</mn><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+<p>Extrait de <code>variables.py</code>, lignes 56 à 60</p>
+<pre><code class="language-python">x[&quot;temp&quot;] = temp
+x[&quot;temp_lissee&quot;] = temp.ewm(halflife=24).mean()  # les bâtiments réagissent avec retard
+x[&quot;temp_jour&quot;] = temp.groupby(jour).transform(&quot;mean&quot;)
+x[&quot;chauffage&quot;] = (15 - x.temp_lissee).clip(lower=0)
+x[&quot;climatisation&quot;] = (x.temp_lissee - 20).clip(lower=0)
+</code></pre>
+<p>Les seuils de 15 et 20 °C sont fixés avant l’ajustement. Ces transformations permettent notamment à la régression linéaire de représenter des pentes différentes selon la température.</p>
+<h2 id="decoupage-et-verification-de-labsence-de-fuite">Découpage et vérification de l’absence de fuite</h2>
+<p>Après mise à fréquence horaire et retrait des lignes incomplètes, il reste 41 637 observations. J’en réserve 8 757 du 1er novembre 2025 au 31 octobre 2026. Avec l’heure locale, le passage à l’heure d’été introduit un trou et l’heure doublée à l’automne n’est conservée qu’une fois. Les décalages de deux et sept jours peuvent donc faire perdre d’autres lignes. La période ne contient pas exactement 365 fois 24 observations.</p>
+<p>Pour comparer les méthodes, je simule plusieurs mises en service successives. À chaque date, j’estime le modèle avec les données antérieures puis j’observe ses erreurs sur la période qui suit, dite de validation. Je garde la dernière année à part pour mesurer l’erreur une fois les réglages choisis.</p>
+<p>Sur les 32 880 premières heures exploitables, je constitue cinq blocs successifs de 2 160 observations. Chaque apprentissage s’arrête 192 lignes avant son bloc de validation. Ces durées sont comptées en lignes après nettoyage. Pour contrôler le calcul, un test modifie la consommation et la température observée à partir de midi la veille. Les variables du lendemain doivent rester inchangées.</p>
+<p>Extrait de <code>test_variables.py</code>, lignes 21 à 25</p>
+<pre><code class="language-python">avant = construire(horaire)[VARIABLES].loc[&quot;2024-02-05&quot;]
+futur = horaire.index &gt;= &quot;2024-02-04 12:00&quot;
+horaire.loc[futur, [&quot;consommation&quot;, &quot;temp_observee&quot;]] *= 2
+apres = construire(horaire)[VARIABLES].loc[&quot;2024-02-05&quot;]
+pd.testing.assert_frame_equal(avant, apres)
+</code></pre>
+<p>Le test double les valeurs observées à partir du 4 février à midi. Il conserve la prévision météorologique disponible à cette date. Si j’utilisais la consommation de la veille à 18 h pour prévoir le 5 février à 18 h, la comparaison des deux tableaux échouerait.</p>
+<p>Le modèle de référence pour ces essais, appelé boosting, additionne de petits arbres de décision. Un premier arbre peut par exemple distinguer les jours froids des jours doux et les heures de pointe des heures creuses. Les suivants corrigent une partie des erreurs restantes.</p>
+<p>Pour deux erreurs de +1 000 et −1 000 MW, la moyenne signée vaut zéro. Pourtant, aux deux heures considérées, il manquait ou il y avait en trop 1 000 MW dans la prévision. Je calcule donc aussi la moyenne des erreurs en valeur absolue (MAE), qui vaut ici 1 000 MW.</p>
+<p>J’ai aussi réintroduit volontairement trois erreurs pour mesurer l’ordre de grandeur des écarts. La comparaison utilise les mêmes réglages de boosting.</p>
+<p>Tableau 1. Erreur absolue moyenne de validation selon le protocole.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Protocole</th>
+<th>MAE en MW</th>
+<th>Écart en MW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordre chronologique et météo prévue</td>
+<td>1 085</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Température observée du jour</td>
+<td>996</td>
+<td>−89</td>
+</tr>
+<tr>
+<td>Consommation décalée de 24 heures</td>
+<td>921</td>
+<td>−164</td>
+</tr>
+<tr>
+<td>Heures réparties au hasard</td>
+<td>660</td>
+<td>−425</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le dernier cas, une heure de validation peut avoir ses deux voisines dans l’apprentissage. La comparaison modifie aussi les périodes représentées dans les plis. Je ne peux donc pas affecter les 425 MW à la seule proximité entre heures, mais cette erreur ne correspond plus à la question posée au départ.</p>
+<h2 id="choix-du-modele-et-controle-dune-variable-supplementaire">Choix du modèle et contrôle d’une variable supplémentaire</h2>
+<p>Je définis l’erreur signée e comme la puissance prévue moins la puissance observée. La moyenne de ces erreurs donne le biais. Je choisis les réglages sur la MAE et j’examine aussi la racine de la moyenne des carrés des erreurs (RMSE). Le carré rend cette dernière mesure plus sensible aux écarts importants.</p>
+<div class="formule"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">E</mi></mrow><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munder><mo>&#x02211;</mo><mi>i</mi></munder><mo stretchy="false">&#x0007C;</mo><msub><mi>e</mi><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow><mo>&#x0003D;</mo><msqrt><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><msub><mo>&#x02211;</mo><mi>i</mi></msub><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt><mo>&#x0002E;</mo></mrow></math></div>
+<p>La première référence recopie la consommation de J−7. La régression Ridge estime un profil par couple heure et jour de semaine en limitant la taille des coefficients pour éviter qu’ils dépendent trop de quelques observations. La forêt aléatoire prend la moyenne des prévisions de nombreux arbres construits séparément.</p>
+<p>Extrait de <code>modele.py</code>, ligne 30</p>
+<pre><code class="language-python">BLOCS = TimeSeriesSplit(n_splits=5, test_size=24 * 90, gap=24 * 8)
+</code></pre>
+<p>Le même objet BLOCS est transmis à la recherche des paramètres et au calcul des erreurs de validation. Cela évite de comparer deux méthodes dont une seule aurait été évaluée sur une période particulièrement froide.</p>
+<p>Extrait de <code>modele.py</code>, lignes 53 à 65</p>
+<pre><code class="language-python">def regler(x, y):
+    espace = {
+        &quot;learning_rate&quot;: loguniform(0.02, 0.2),
+        &quot;max_iter&quot;: randint(200, 1200),
+        &quot;max_leaf_nodes&quot;: randint(8, 64),
+        &quot;min_samples_leaf&quot;: randint(10, 200),
+        &quot;l2_regularization&quot;: loguniform(1e-3, 100),
+        &quot;max_features&quot;: [0.3, 0.5, 0.8, 1.0],
+    }
+    recherche = RandomizedSearchCV(boosting(), espace, n_iter=40, cv=BLOCS, scoring=&quot;neg_mean_absolute_error&quot;,
+                                   n_jobs=-1, random_state=GRAINE, refit=False)
+    recherche.fit(x, y)
+    return recherche
+</code></pre>
+<p>La bibliothèque maximise le score. Avec l’opposé de la MAE, un score de −1 085 est donc préférable à −1 215. Les 40 tirages et les cinq blocs conduisent à 200 ajustements pour cette recherche. L’option refit=False me laisse choisir le moment où je réestime le modèle sur l’ensemble du passé.</p>
+<p>Tableau 2. Résultats moyens des cinq blocs, en MW.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>MAE</th>
+<th>Écart-type des blocs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J−7</td>
+<td>3 016</td>
+<td>1 830</td>
+</tr>
+<tr>
+<td>Ridge</td>
+<td>1 412</td>
+<td>368</td>
+</tr>
+<tr>
+<td>Forêt aléatoire</td>
+<td>1 315</td>
+<td>670</td>
+</tr>
+<tr>
+<td>Boosting par défaut</td>
+<td>1 215</td>
+<td>542</td>
+</tr>
+<tr>
+<td>Boosting réglé</td>
+<td>1 085</td>
+<td>515</td>
+</tr>
+<tr>
+<td>Même réglage avec J−14</td>
+<td>1 142</td>
+<td>552</td>
+</tr>
+</tbody>
+</table></div>
+<p>J’ai comparé 40 combinaisons de paramètres. La configuration retenue limite les arbres à treize feuilles avec au moins 53 observations par feuille. Le taux d’apprentissage vaut environ 0,055. La valeur de 901 correspond au maximum d’itérations autorisé. Le gain annoncé en validation reste optimiste car les mêmes cinq blocs servent à choisir les paramètres.</p>
+<p>Extrait de <code>modele.py</code>, lignes 116 à 117</p>
+<pre><code class="language-python">j14 = horaire.consommation.asfreq(&quot;h&quot;).shift(336).reindex(x.index)
+scores[&quot;Boosting avec J-14&quot;] = mae_cv(boosting(**reglages), x.assign(conso_j14=j14), y)
+</code></pre>
+<p>J’ai ensuite essayé J−14. Je m’attendais à retrouver un deuxième profil hebdomadaire lorsque J−7 correspondait à une journée particulière. Avec les autres réglages inchangés, l’erreur augmente de 57 MW. Je garde donc les variables initiales pour la suite.</p>
+<h2 id="comparaison-avec-la-prevision-de-rte">Comparaison avec la prévision de RTE</h2>
+<p>Sur les données antérieures au test, j’estime la différence moyenne entre la consommation consolidée et la prévision RTE sur les 8 760 dernières observations disponibles. Je rajoute cette constante à chaque prévision de la dernière année. La correction est donc connue à l’entrée dans le test.</p>
+<p>Extrait de <code>modele.py</code>, lignes 126 à 134</p>
+<pre><code class="language-python">biais_rte = (passe.cible - passe.rte).iloc[-24 * 365:].mean()
+previsions = pd.DataFrame({
+    &quot;Même heure, semaine d'avant&quot;: x_test.conso_j7,
+    &quot;Ridge&quot;: lineaire.predict(x_test),
+    &quot;Boosting, réglé&quot;: final.predict(x_test),
+    &quot;RTE, prévision de la veille&quot;: test.rte,
+    &quot;RTE, corrigée du biais passé&quot;: test.rte + biais_rte,
+})
+tableau = previsions.apply(lambda p: pd.Series(mesures(y_test, p, x_test.conso_j7))).T
+</code></pre>
+<p>J’ai défini le biais du tableau dans le sens prévision moins observation. La constante ajoutée à RTE utilise l’ordre inverse. On le retrouve dans les résultats, puisque le biais moyen passe de −1 136 à −151 MW après une translation d’environ 985 MW.</p>
+<p>Tableau 3. Erreurs du 1er novembre 2025 au 31 octobre 2026, en MW.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Prévision</th>
+<th>MAE</th>
+<th>RMSE</th>
+<th>Biais moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J−7</td>
+<td>3 489</td>
+<td>5 098</td>
+<td>−7</td>
+</tr>
+<tr>
+<td>Ridge</td>
+<td>1 460</td>
+<td>1 950</td>
+<td>−276</td>
+</tr>
+<tr>
+<td>Boosting</td>
+<td>1 064</td>
+<td>1 451</td>
+<td>−163</td>
+</tr>
+<tr>
+<td>RTE publiée</td>
+<td>1 398</td>
+<td>1 772</td>
+<td>−1 136</td>
+</tr>
+<tr>
+<td>RTE corrigée</td>
+<td>1 061</td>
+<td>1 368</td>
+<td>−151</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le biais de la référence hebdomadaire est presque nul alors que sa MAE dépasse 3 400 MW. Les écarts de sens opposé se compensent sur l’année. Pour le boosting, le rapport entre sa MAE et celle de J−7 vaut 0,305. Autrement dit, l’erreur absolue moyenne du modèle représente environ 30 % de celle que je ferais en recopiant la semaine précédente.</p>
+<figure class="image"><img src="../../assets/rapports/consommation-electrique-analyse_rapport.png" alt="MAE mensuelle du boosting moins celle de RTE corrigée. Une barre positive donne l’avantage à RTE." loading="lazy"><figcaption>MAE mensuelle du boosting moins celle de RTE corrigée. Une barre positive donne l’avantage à RTE.</figcaption></figure>
+<p>La différence annuelle de 3 MW cache deux périodes. En janvier, le boosting est à 1 654 MW contre 1 137 pour RTE corrigée. En juin, la comparaison s’inverse avec 731 MW contre 1 276. Sur les cinq premiers mois du test, RTE corrigée fait mieux chaque mois. Le boosting donne la plus petite MAE sur les sept mois suivants. En regardant seulement le classement annuel, je serais passé à côté de cette régularité.</p>
+<h2 id="a-quelles-heures-la-correction-de-rte-est-elle-utile">À quelles heures la correction de RTE est-elle utile ?</h2>
+<p>Dans le fichier utilisé, les douze mois du test présentent un écart moyen négatif entre la prévision publiée la veille et la consommation consolidée. Avec une correction unique de 985 MW, neuf mois restent en dessous de zéro. J’ai voulu savoir si cette moyenne cachait une erreur qui se répétait aux mêmes heures.</p>
+<p>Sur les 8 760 relevés précédant le test, la correction moyenne à appliquer à 7 h vaut −173 MW. À 15 h, elle vaut +1 982 MW. Ajouter 985 MW à chaque heure revient à remonter la prévision du matin alors qu’elle était déjà trop élevée. J’ai donc calculé une correction par heure sur ce même historique.</p>
+<p>Extrait de <code>diagnostic.py</code>, lignes 17 à 26</p>
+<pre><code class="language-python">historique = (passe.cible - passe.rte).iloc[-24 * 365:]
+par_heure = historique.groupby(historique.index.hour).mean()
+ajustement = par_heure.reindex(test.index.hour).to_numpy()
+erreurs = pd.DataFrame({
+    &quot;boosting&quot;: modele.predict(test[VARIABLES]) - test.cible,
+    &quot;meteo_connue&quot;: modele.predict(observee[VARIABLES]) - test.cible,
+    &quot;rte&quot;: test.rte - test.cible,
+    &quot;rte_corrigee&quot;: test.rte + historique.mean() - test.cible,
+    &quot;rte_par_heure&quot;: test.rte + ajustement - test.cible,
+})
+</code></pre>
+<p>Pour vérifier que le résultat ne tenait pas uniquement à la dernière année, j’ai déplacé la date de départ deux fois. Chaque fois, je calcule les 24 corrections avec les 8 760 dernières observations disponibles avant novembre. Je les garde fixes pendant les douze mois suivants.</p>
+<p>Tableau 4. Erreur absolue moyenne et biais en MW selon la correction de RTE.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Novembre à octobre</th>
+<th>MAE fixe</th>
+<th>MAE horaire</th>
+<th>Biais fixe</th>
+<th>Biais horaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023 à 2024</td>
+<td>899</td>
+<td>827</td>
+<td>−214</td>
+<td>−214</td>
+</tr>
+<tr>
+<td>2024 à 2025</td>
+<td>1 036</td>
+<td>915</td>
+<td>+205</td>
+<td>+204</td>
+</tr>
+<tr>
+<td>2025 à 2026</td>
+<td>1 061</td>
+<td>916</td>
+<td>−151</td>
+<td>−151</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le gain se retrouve sur les trois périodes. La correction horaire répartit autrement les ajustements entre le matin et l’après-midi. Elle change peu leur moyenne et laisse donc presque intact le biais annuel. Au printemps de la dernière période, elle laisse encore un déficit moyen de 517 MW. Les données consolidées et la prévision de la veille ne permettent pas de déterminer quelle part de cet écart vient des révisions de comptage.</p>
+<p>J’ai essayé une seconde explication pour mon propre modèle. Le boosting sous-estime la demande de 163 MW en moyenne. En remplaçant seulement les températures prévues par celles du fichier de référence, sans réentraîner les arbres, le biais passe à −550 MW. Cette substitution aggrave l’écart. Dans le premier essai de validation, le modèle avait aussi été entraîné sur les températures de référence. Ici je mesure ce qui se passe quand je change les données qu’il reçoit après l’apprentissage. Cet essai ne permet pas de rendre la météo seule responsable du biais.</p>
+<h2 id="construction-des-intervalles">Construction des intervalles</h2>
+<p>La première marge était calculée sur les 90 derniers jours avant le test. Elle couvrait environ 72 % des heures. Pour vérifier l’influence de la saison, j’ai conservé l’erreur de chaque heure de validation, calculée avec un modèle ajusté sur un bloc antérieur. Je regroupe ensuite les valeurs absolues par saison.</p>
+<p>Extrait de <code>modele.py</code>, lignes 89 à 97</p>
+<pre><code class="language-python">def marges_saisonnieres(x, y, reglages):
+    &quot;&quot;&quot;Erreurs hors apprentissage des cinq blocs passés, sans toucher au test.&quot;&quot;&quot;
+    erreurs_par_bloc = []
+    for train, validation in BLOCS.split(x):
+        modele = boosting(**reglages).fit(x.iloc[train], y.iloc[train])
+        erreurs_par_bloc.append((y.iloc[validation] - modele.predict(x.iloc[validation])).abs())
+    erreurs = pd.concat(erreurs_par_bloc)
+    marges = erreurs.groupby(saison(erreurs.index)).quantile(0.90, interpolation=&quot;higher&quot;)
+    return marges, np.array([bloc.mean() for bloc in erreurs_par_bloc])
+</code></pre>
+<p>Pour une heure de la saison s, je prends le quantile empirique à 90 % des erreurs absolues de cette saison. La même demi-largeur q est ajoutée et retranchée à la prévision.</p>
+<p>Concrètement, je classe les erreurs de la plus petite à la plus grande et je retiens une marge qui en couvre au moins neuf sur dix sur les blocs de validation. Si je prévois 50 000 MW en été avec une marge de 1 607 MW, l’intervalle va de 48 393 à 51 607 MW. Je vérifie ensuite combien de fois la consommation réelle y tombe sur le test.</p>
+<div class="formule"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>I</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mover><mi>y</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x02212;</mo><msub><mi>q</mi><mi>s</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover><mi>y</mi><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0002B;</mo><msub><mi>q</mi><mi>s</mi></msub><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mover><mi>c</mi><mo>&#x0005E;</mo></mover><mi>s</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>n</mi><mi>s</mi></msub></mrow></mfrac><munder><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x02208;</mo><mi>s</mi></mrow></munder><msub><mrow><mn mathvariant="bold">1</mn></mrow><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>&#x02208;</mo><msub><mi>I</mi><mi>t</mi></msub></mrow></msub><mo>&#x0002E;</mo></mrow></math></div>
+<p>Extrait de <code>modele.py</code>, lignes 157 à 161</p>
+<pre><code class="language-python">erreurs = (y_test - previsions[&quot;Boosting, réglé&quot;]).abs()
+saisons = saison(y_test.index)
+dedans = erreurs &lt;= marges.reindex(saisons).to_numpy()
+bilan = dedans.groupby(saisons).agg([&quot;size&quot;, &quot;mean&quot;])
+bilan.columns = [&quot;heures&quot;, &quot;couverture&quot;]
+</code></pre>
+<p>Chaque ligne de dedans vaut vrai si l’erreur absolue reste inférieure ou égale à la marge de la saison. Ainsi, pour une heure d’été, une erreur de 1 800 MW sort de l’intervalle. La même erreur en hiver reste à l’intérieur. La moyenne des indicatrices mesure la couverture.</p>
+<p>Tableau 5. Contrôle de la couverture sur la dernière année.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Saison</th>
+<th>Heures</th>
+<th>Demi-largeur en MW</th>
+<th>Couverture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hiver</td>
+<td>2 160</td>
+<td>4 032</td>
+<td>95,7 %</td>
+</tr>
+<tr>
+<td>Printemps</td>
+<td>2 205</td>
+<td>2 416</td>
+<td>91,8 %</td>
+</tr>
+<tr>
+<td>Été</td>
+<td>2 208</td>
+<td>1 607</td>
+<td>85,2 %</td>
+</tr>
+<tr>
+<td>Automne</td>
+<td>2 184</td>
+<td>1 656</td>
+<td>85,1 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>La couverture globale pondérée par les effectifs atteint 89,43 %. L’intervalle d’hiver fait plus de 8 000 MW de large. Il couvre davantage que prévu alors qu’en été près de quinze heures sur cent sortent de l’intervalle. Le réglage et le calcul des marges utilisent les mêmes blocs. Les erreurs voisines sont aussi dépendantes. Ces pourcentages décrivent l’année évaluée et ne garantissent pas la couverture de l’année suivante.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Avec une correction constante, la prévision de RTE et le boosting diffèrent de 3 MW en erreur absolue moyenne. La comparaison change lorsque je tiens compte de l’heure. Sur la dernière année, RTE corrigée par heure atteint 916 MW contre 1 064 MW pour le boosting. Je commencerais donc par tester cette correction simple sur une nouvelle période. J’ai construit cette variante après avoir regardé les erreurs et les trois années ont déjà servi à l’analyse.</p>
+<p>Pour prolonger le travail, je garderais une période distincte pour calculer les marges et je reprendrais les consommations telles qu’elles étaient disponibles à midi. Le décalage des séries a été contrôlé, mais les relevés consolidés peuvent avoir été corrigés depuis le jour où la décision aurait dû être prise.</p>
+<h2 id="sources-et-calculs">Sources et calculs</h2>
+<p>Les commandes se lancent depuis le dossier du projet après installation des dépendances du README.</p>
+<pre><code class="language-bash">python modele.py
+python diagnostic.py
+</code></pre>
+<ul>
+<li><a href="https://odre.opendatasoft.com/explore/dataset/eco2mix-national-cons-def/">RTE, éCO2mix national</a></li>
+<li><a href="https://open-meteo.com/en/docs/previous-runs-api">Open-Meteo, archives de prévision</a></li>
+<li><a href="https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/consommation-france">RTE, périmètre et révisions des mesures</a></li>
+</ul>
+<p>Le script <code>diagnostic.py</code> écrit les résultats complémentaires dans <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/diagnostic.csv">diagnostic.csv</a>.</p></div>
+<p><small>Data : éCO2mix, RTE (Open Licence 2.0) and Open-Meteo (CC BY 4.0). Python, scikit-learn.</small></p>
+<a class="depot" href="https://github.com/ermilsonn-derys1/consommation-electrique">See the code on GitHub</a>
+</article>
+<footer><a href="../index.html#projets">All projects</a></footer>
+</body>
+</html>
