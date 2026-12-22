@@ -237,7 +237,7 @@ PARCOURS = (
         ("Auxiliaire de vacances en due diligence, BNP Paribas", "Rueil-Malmaison, juin à août 2024", "Analyse des risques de fraude et de blanchiment."),
         ("Service civique en centres de vaccination Covid-19", "Paris, début 2021, puis vacations jusqu'en août 2021", "Accueil, prise de rendez-vous et orientation du public.")]),
      ("Formation", [
-        ("Master Ingénierie mathématique, data science", "Université Paris Cité, 2024 à 2026", ""),
+        ("Master Ingénierie mathématique, orienté data science", "Université Paris Cité, 2024 à 2026", ""),
         ("M2 Informatique pour la Science des Données (ISD)", "Université Paris-Saclay, septembre à novembre 2025", "Suivi en parallèle de mon master à Paris Cité. J'ai arrêté faute d'alternance."),
         ("Licence Mathématiques et applications", "Université Paris Cité, 2021 à 2024", "")]),
      ("Outils", [
@@ -252,7 +252,7 @@ PARCOURS = (
         ("Summer temp in due diligence, BNP Paribas", "Rueil-Malmaison, June to August 2024", "Fraud and money-laundering risk analysis."),
         ("Civic service in COVID-19 vaccination centres", "Paris, early 2021, then paid shifts until August 2021", "Reception, appointment booking and guiding visitors.")]),
      ("Education", [
-        ("Master's in Mathematical Engineering, data science", "Université Paris Cité, 2024 to 2026", ""),
+        ("Master's in Mathematical Engineering, data science focus", "Université Paris Cité, 2024 to 2026", ""),
         ("M2 Informatique pour la Science des Données (ISD), computer science for data science", "Université Paris-Saclay, September to November 2025", "Taken alongside my master's at Paris Cité. I stopped because I had not found a work-study placement."),
         ("Bachelor's in Mathematics and Applications", "Université Paris Cité, 2021 to 2024", "")]),
      ("Tools", [
