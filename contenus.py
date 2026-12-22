@@ -243,6 +243,7 @@ PARCOURS = (
      ("Outils", [
         ("Au quotidien", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
         ("Aussi", "", "PySpark, R, DAX, Power Query, PyTorch (réseaux de neurones, projet de master)."),
+        ("En ce moment", "", "Formation personnelle aux LLM et au RAG, reprise progressive du deep learning avec PyTorch."),
         ("Langues", "", "Français, anglais (B2/C1).")])],
     [("Experience", [
         ("Maths teacher, Lycée Teilhard de Chardin", "Saint-Maur-des-Fossés, since September 2026", "Final two years of high school, full time."),
@@ -257,5 +258,6 @@ PARCOURS = (
      ("Tools", [
         ("Every day", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
         ("Also", "", "PySpark, R, DAX, Power Query, PyTorch (neural networks, master's project)."),
+        ("Right now", "", "Self-study of LLMs and RAG, gradually getting back into deep learning with PyTorch."),
         ("Languages", "", "French, English (B2/C1).")])],
 )
