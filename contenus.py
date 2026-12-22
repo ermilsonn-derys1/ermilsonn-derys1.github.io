@@ -242,7 +242,7 @@ PARCOURS = (
         ("Licence Mathématiques et applications", "Université Paris Cité, 2021 à 2024", "")]),
      ("Outils", [
         ("Au quotidien", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Aussi", "", "PySpark, R, DAX, Power Query."),
+        ("Aussi", "", "PySpark, R, DAX, Power Query, PyTorch (réseaux de neurones, projet de master)."),
         ("Langues", "", "Français, anglais (B2/C1).")])],
     [("Experience", [
         ("Maths teacher, Lycée Teilhard de Chardin", "Saint-Maur-des-Fossés, since September 2026", "Final two years of high school, full time."),
@@ -256,6 +256,6 @@ PARCOURS = (
         ("Bachelor's in Mathematics and Applications", "Université Paris Cité, 2021 to 2024", "")]),
      ("Tools", [
         ("Every day", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Also", "", "PySpark, R, DAX, Power Query."),
+        ("Also", "", "PySpark, R, DAX, Power Query, PyTorch (neural networks, master's project)."),
         ("Languages", "", "French, English (B2/C1).")])],
 )
