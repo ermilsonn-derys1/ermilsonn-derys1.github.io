@@ -232,7 +232,7 @@ PROJETS = [
 PARCOURS = (
     [("Expérience", [
         ("Professeur de mathématiques, lycée Teilhard de Chardin", "Saint-Maur-des-Fossés, depuis septembre 2026", "Première et terminale, à temps complet."),
-        ("Data analyst / data scientist en stage, Onet Airport Services", "Paris-CDG, janvier à août 2026", "Prévision de la charge opérationnelle avec CatBoost (1,2 million de lignes, erreur moyenne d'un conteneur par groupe de vol sur 39 306 groupes de test), pipelines Python, SQL et PySpark, tableaux de bord Power BI."),
+        ("Data analyst / data scientist en stage, Onet Airport Services", "Paris-CDG, janvier à août 2026", "Prévision de la charge opérationnelle avec CatBoost (1,2 million de lignes, erreur moyenne d'un conteneur par groupe de vol sur 39 306 groupes de test), pipelines Python, SQL et PySpark, automatisation du suivi du chiffre d'affaires sous Power BI et contribution à une dizaine de tableaux de bord de pilotage."),
         ("Professeur de mathématiques, lycée Saint-Pierre Fourier", "Paris, septembre à décembre 2024", "Classes de 4e, 3e et 1re."),
         ("Auxiliaire de vacances en due diligence, BNP Paribas", "Rueil-Malmaison, juin à août 2024", "Analyse des risques de fraude et de blanchiment."),
         ("Service civique en centres de vaccination Covid-19", "Paris, début 2021, puis vacations jusqu'en août 2021", "Accueil, prise de rendez-vous et orientation du public.")]),
@@ -246,7 +246,7 @@ PARCOURS = (
         ("Langues", "", "Français, anglais (B2/C1).")])],
     [("Experience", [
         ("Maths teacher, Lycée Teilhard de Chardin", "Saint-Maur-des-Fossés, since September 2026", "Final two years of high school, full time."),
-        ("Data analyst / data scientist intern, Onet Airport Services", "Paris-CDG airport, January to August 2026", "Workload forecasting with CatBoost (1.2 million rows, mean error of one container per flight group on 39,306 test groups), Python, SQL and PySpark pipelines, Power BI dashboards."),
+        ("Data analyst / data scientist intern, Onet Airport Services", "Paris-CDG airport, January to August 2026", "Workload forecasting with CatBoost (1.2 million rows, mean error of one container per flight group on 39,306 test groups), Python, SQL and PySpark pipelines, automated revenue reporting in Power BI and helped build about ten management dashboards."),
         ("Maths teacher, Lycée Saint-Pierre Fourier", "Paris, September to December 2024", "Middle and high school classes."),
         ("Summer temp in due diligence, BNP Paribas", "Rueil-Malmaison, June to August 2024", "Fraud and money-laundering risk analysis."),
         ("Civic service in COVID-19 vaccination centres", "Paris, early 2021, then paid shifts until August 2021", "Reception, appointment booking and guiding visitors.")]),
