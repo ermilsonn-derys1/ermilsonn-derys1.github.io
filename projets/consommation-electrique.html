@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prévoir la consommation électrique de demain</title>
-<meta name="description" content="Prévoir 24 heures à partir des informations de la veille à midi, puis comparer à RTE.">
+<meta name="description" content="Prévoir 24 heures à partir des informations de la veille à midi, puis comparer à RTE. En associant un GAM à RTE, l’erreur descend à 738 MW sur 2024–2025, dans un calcul fait après coup.">
 <meta property="og:title" content="Prévoir la consommation électrique de demain">
-<meta property="og:description" content="Prévoir 24 heures à partir des informations de la veille à midi, puis comparer à RTE.">
+<meta property="og:description" content="Prévoir 24 heures à partir des informations de la veille à midi, puis comparer à RTE. En associant un GAM à RTE, l’erreur descend à 738 MW sur 2024–2025, dans un calcul fait après coup.">
 <meta property="og:image" content="https://ermilsonn-derys1.github.io/assets/photo.jpg">
 <link rel="alternate" hreflang="en" href="../en/projects/consommation-electrique.html">
 <link rel="stylesheet" href="../style.css">
@@ -21,12 +21,13 @@
 </nav>
 <article>
 <h1>Prévoir la consommation électrique de demain</h1>
-<p class="chapo">Du 1er novembre 2025 au 31 octobre 2026, mon modèle se trompe de 1 064 MW en moyenne. La prévision de RTE corrigée de son biais passé atteint 1 061 MW.</p>
-<div class="chiffres"><div><b>1 064 MW</b>d’erreur moyenne sur un an, au niveau de RTE (1 061 MW)</div><div><b>−69,5 %</b>d’erreur absolue moyenne par rapport à J−7</div><div><b>89,4 %</b>des heures couvertes pour une cible de 90 %</div></div>
-<figure><figcaption>Erreur moyenne sur le test, en mégawatts</figcaption><svg viewBox="0 0 460 208" role="img" aria-label="Erreur moyenne sur le test, en mégawatts"><rect x="190.0" y="10" width="196.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Semaine d’avant : 3 489</title></rect><text x="180" y="33.0" text-anchor="end">Semaine d’avant</text><text x="394.0" y="33.0" class="fort">3 489</text><rect x="190.0" y="58" width="82.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Régression Ridge : 1 460</title></rect><text x="180" y="81.0" text-anchor="end">Régression Ridge</text><text x="280.0" y="81.0" class="fort">1 460</text><rect x="190.0" y="106" width="59.6" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>RTE, biais retiré : 1 061</title></rect><text x="180" y="129.0" text-anchor="end">RTE, biais retiré</text><text x="257.6" y="129.0" class="fort">1 061</text><rect x="190.0" y="154" width="59.8" height="36" fill="#e0243a" stroke="#111" stroke-width="2"><title>Mon modèle : 1 064</title></rect><text x="180" y="177.0" text-anchor="end">Mon modèle</text><text x="257.8" y="177.0" class="fort">1 064</text></svg></figure>
+<p class="chapo">Du 1er novembre 2025 au 31 octobre 2026, mon modèle se trompe de 1 064 MW en moyenne. La prévision de RTE atteint 1 061 MW avec une correction fixe et 916 MW avec une correction par heure. À Noël 2026, sur des jours inconnus, RTE reste devant.</p>
+<div class="chiffres"><div><b>1 064 MW</b>d’erreur moyenne sur un an. RTE corrigée par heure atteint 916 MW.</div><div><b>738 MW</b>en associant un GAM à RTE, contre 914 pour RTE seule. Calcul fait après coup sur 2024–2025</div><div><b>+6,4 GW</b>d’erreur le 24 décembre 2026 à 20 h, jour inconnu du modèle</div></div>
+<figure><figcaption>Erreur moyenne sur le test, en mégawatts</figcaption><svg viewBox="0 0 460 256" role="img" aria-label="Erreur moyenne sur le test, en mégawatts"><rect x="190.0" y="10" width="196.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Semaine d’avant : 3 489</title></rect><text x="180" y="33.0" text-anchor="end">Semaine d’avant</text><text x="394.0" y="33.0" class="fort">3 489</text><rect x="190.0" y="58" width="82.0" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Régression Ridge : 1 460</title></rect><text x="180" y="81.0" text-anchor="end">Régression Ridge</text><text x="280.0" y="81.0" class="fort">1 460</text><rect x="190.0" y="106" width="59.6" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>RTE, biais retiré : 1 061</title></rect><text x="180" y="129.0" text-anchor="end">RTE, biais retiré</text><text x="257.6" y="129.0" class="fort">1 061</text><rect x="190.0" y="154" width="59.8" height="36" fill="#e0243a" stroke="#111" stroke-width="2"><title>Mon modèle : 1 064</title></rect><text x="180" y="177.0" text-anchor="end">Mon modèle</text><text x="257.8" y="177.0" class="fort">1 064</text><rect x="190.0" y="202" width="51.5" height="36" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>RTE par heure : 916</title></rect><text x="180" y="225.0" text-anchor="end">RTE par heure</text><text x="249.5" y="225.0" class="fort">916</text></svg></figure>
 <h2 class="grand">Le rapport complet</h2>
-<div class="sommaire"><b>Sommaire</b><ol><li><a href="#informations-disponibles-pour-le-jour-j">Informations disponibles pour le jour J</a></li><li><a href="#decoupage-et-verification-de-labsence-de-fuite">Découpage et vérification de l’absence de fuite</a></li><li><a href="#choix-du-modele-et-controle-dune-variable-supplementaire">Choix du modèle et contrôle d’une variable supplémentaire</a></li><li><a href="#comparaison-avec-la-prevision-de-rte">Comparaison avec la prévision de RTE</a></li><li><a href="#a-quelles-heures-la-correction-de-rte-est-elle-utile">À quelles heures la correction de RTE est-elle utile ?</a></li><li><a href="#construction-des-intervalles">Construction des intervalles</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#sources-et-calculs">Sources et calculs</a></li></ol></div>
-<div class="rapport" lang="fr"><p>Pour préparer la journée du lendemain, il faut estimer la puissance électrique que les usagers vont appeler à chaque heure. Je travaille sur la France métropolitaine hors Corse, à partir des données de Réseau de transport d’électricité (RTE). La grandeur étudiée est la puissance moyenne sur une heure, exprimée en mégawatts (MW). Si je prévois 51 000 MW et qu’il en faut 52 000, j’ai sous-estimé la demande de 1 000 MW.</p>
+<div class="sommaire"><b>Sommaire</b><ol><li><a href="#informations-disponibles-pour-le-jour-j">Informations disponibles pour le jour J</a></li><li><a href="#decoupage-et-verification-de-labsence-de-fuite">Découpage et vérification de l’absence de fuite</a></li><li><a href="#choix-du-modele-et-controle-dune-variable-supplementaire">Choix du modèle et contrôle d’une variable supplémentaire</a></li><li><a href="#comparaison-avec-la-prevision-de-rte">Comparaison avec la prévision de RTE</a></li><li><a href="#a-quelles-heures-la-correction-de-rte-est-elle-utile">À quelles heures la correction de RTE est-elle utile ?</a></li><li><a href="#construction-des-intervalles">Construction des intervalles</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#mise-a-jour-decembre-2026">Mise à jour, décembre 2026</a></li><li><a href="#sources-et-calculs">Sources et calculs</a></li></ol></div>
+<div class="rapport" lang="fr"><p><a href="#actualisation">Lire la mise à jour de décembre 2026 sur les erreurs de Noël, le GAM, la comparaison avec RTE et l’essai sur Noël 2026.</a></p>
+<p>Pour préparer la journée du lendemain, il faut estimer la puissance électrique que les usagers vont appeler à chaque heure. Je travaille sur la France métropolitaine hors Corse, à partir des données de Réseau de transport d’électricité (RTE). La grandeur étudiée est la puissance moyenne sur une heure, exprimée en mégawatts (MW). Si je prévois 51 000 MW et qu’il en faut 52 000, j’ai sous-estimé la demande de 1 000 MW.</p>
 <p>Dans la suite, J désigne le jour que je cherche à prévoir et J−1 la veille. J’ai choisi de produire toutes les prévisions de J en une fois, à midi la veille. Cette heure de décision change les données auxquelles je peux faire appel.</p>
 <p>Pour prévoir le mardi à 18 h, la consommation du lundi à 18 h est une valeur passée par rapport à la cible. Le lundi à midi, au moment où je dois produire les 24 prévisions du mardi, il reste pourtant six heures avant de la connaître. J’ai repris la construction des variables à partir de cette contrainte.</p>
 <p>Utiliser le relevé du lundi soir dans cet exemple introduirait une fuite d’information. Lors d’une simulation sur des données anciennes, la colonne existe déjà dans le fichier. En situation réelle, elle serait encore vide.</p>
@@ -180,6 +181,7 @@ scores[&quot;Boosting avec J-14&quot;] = mae_cv(boosting(**reglages), x.assign(c
 </code></pre>
 <p>J’ai ensuite essayé J−14. Je m’attendais à retrouver un deuxième profil hebdomadaire lorsque J−7 correspondait à une journée particulière. Avec les autres réglages inchangés, l’erreur augmente de 57 MW. Je garde donc les variables initiales pour la suite.</p>
 <h2 id="comparaison-avec-la-prevision-de-rte">Comparaison avec la prévision de RTE</h2>
+<p>Le fichier éCO2mix indique que la prévision J−1 a été établie la veille. Je ne sais pas si la version archivée était déjà disponible à midi.</p>
 <p>Sur les données antérieures au test, j’estime la différence moyenne entre la consommation consolidée et la prévision RTE sur les 8 760 dernières observations disponibles. Je rajoute cette constante à chaque prévision de la dernière année. La correction est donc connue à l’entrée dans le test.</p>
 <p>Extrait de <code>modele.py</code>, lignes 126 à 134</p>
 <pre><code class="language-python">biais_rte = (passe.cible - passe.rte).iloc[-24 * 365:].mean()
@@ -357,6 +359,368 @@ bilan.columns = [&quot;heures&quot;, &quot;couverture&quot;]
 <h2 id="conclusion">Conclusion</h2>
 <p>Avec une correction constante, la prévision de RTE et le boosting diffèrent de 3 MW en erreur absolue moyenne. La comparaison change lorsque je tiens compte de l’heure. Sur la dernière année, RTE corrigée par heure atteint 916 MW contre 1 064 MW pour le boosting. Je commencerais donc par tester cette correction simple sur une nouvelle période. J’ai construit cette variante après avoir regardé les erreurs et les trois années ont déjà servi à l’analyse.</p>
 <p>Pour prolonger le travail, je garderais une période distincte pour calculer les marges et je reprendrais les consommations telles qu’elles étaient disponibles à midi. Le décalage des séries a été contrôlé, mais les relevés consolidés peuvent avoir été corrigés depuis le jour où la décision aurait dû être prise.</p>
+<p><a id="actualisation"></a></p>
+<h2 id="mise-a-jour-decembre-2026">Mise à jour, décembre 2026</h2>
+<p>Le 24 décembre, je suis revenu sur les 3 MW d’écart de ma conclusion. Je savais que le classement changeait entre janvier et juin. Je voulais comprendre ce qui se passait à l’intérieur d’une journée d’hiver. Même quand RTE fait mieux que moi, est-ce que mon modèle lui apporte encore quelque chose ?</p>
+<p>J’avais déjà regardé l’année de test. Je la laisse donc de côté. Dans cette mise à jour, « 2024–2025 » désigne les 8 757 heures disponibles de novembre 2024 à octobre 2025. Les 8 265 heures de l’année précédente me servent aussi de point de comparaison. Il manque notamment une partie de l’hiver 2023–2024, dont vingt journées entières entre le 31 décembre et le 19 janvier.</p>
+<h3 id="le-matin-de-noel-jai-prevu-10-gw-de-trop-a-9-h">Le matin de Noël, j’ai prévu 10 GW de trop à 9 h</h3>
+<p>Le 25 décembre 2024 à 9 h, mon boosting prévoit 60 182 MW. La demande atteint 50 139 MW. En regardant la courbe, je comprends mieux cette erreur de 10 GW. Après le creux de la nuit, mon modèle fait remonter la consommation beaucoup trop vite. Il reste au-dessus du réel pendant les 24 heures.</p>
+<figure class="image"><img src="../assets/rapports/consommation-electrique-noel.png" alt="Le 25 décembre 2024, la pointe du matin prévue par le boosting ne se produit pas. RTE est corrigée par heure." loading="lazy"><figcaption>Le 25 décembre 2024, la pointe du matin prévue par le boosting ne se produit pas. RTE est corrigée par heure.</figcaption></figure>
+<p>La <a href="https://assets.rte-france.com/prod/public/2025-06/Eco2mix%20-%20Sp%C3%A9cifications%20des%20fichiers%20en%20puissance_0.pdf#page=6">notice de RTE, page 6</a> explique pourquoi le fichier comporte des cases vides. RTE publie les prévisions au quart d’heure et la consommation consolidée à la demi-heure. Je garde les deux instants communs aux deux séries.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Heure de Paris</th>
+<th style="text-align: right;">Consommation en MW</th>
+<th style="text-align: right;">Prévision J−1 en MW</th>
+<th>Ligne conservée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9 h</td>
+<td style="text-align: right;">49 583</td>
+<td style="text-align: right;">48 100</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>9 h 15</td>
+<td style="text-align: right;">Absente</td>
+<td style="text-align: right;">48 700</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>9 h 30</td>
+<td style="text-align: right;">50 695</td>
+<td style="text-align: right;">49 300</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>9 h 45</td>
+<td style="text-align: right;">Absente</td>
+<td style="text-align: right;">49 900</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table></div>
+<p>La moyenne de 49 583 et 50 695 donne les 50 139 MW observés. Celle de 48 100 et 49 300 donne 48 700 MW pour RTE avant correction. Garder les quatre prévisions aurait donné 49 000 MW, avec deux instants de plus que pour le réel. Je peux donc mesurer l’erreur sur ces deux relevés, mais pas à 9 h 15 ou à 9 h 45 avec ce fichier. Les températures viennent séparément d’Open-Meteo.</p>
+<p>J’ai classé les <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/mise_a_jour/pires_jours.csv">dix pires jours du boosting</a> par erreur absolue moyenne. Six tombent entre le 21 décembre et le 5 janvier. Deux autres, le 11 janvier et le 17 février, ont une température moyenne prévue inférieure à 5 °C. Je laisse le 30 novembre et le 15 décembre sans explication. Ce seuil sert seulement à décrire ces journées.</p>
+<p>Les trois premières dates donnent une idée du problème. Le 25 décembre, la demande de J−7 dépasse celle du jour de 10 290 MW en moyenne et celle de J−2 de 9 945 MW. Le 24 décembre, seul J−7 est trop haut. Le 2 janvier, J−7 est au contraire trop bas de 5 034 MW et mon modèle surestime quand même la demande de 5 606 MW. Un décalage trompeur ne suffit donc pas à expliquer chaque erreur.</p>
+<h3 id="pourquoi-jai-essaye-un-gam">Pourquoi j’ai essayé un GAM</h3>
+<p>Lors de mes premiers essais avec XGBoost et Ridge, j’avais été surpris de voir une régression linéaire arriver en tête. Dans les résultats que j’ai finalement conservés plus haut, le classement a changé. Le boosting de scikit-learn devance Ridge. Je n’ai pas de score archivé pour XGBoost dans ce dépôt.</p>
+<p>Il me restait une question sur la régression. Pourquoi avais-je fixé le début du chauffage à 15 °C et celui de la climatisation à 20 °C ? J’avais choisi ces deux valeurs arbitrairement. En cherchant comment d’autres modélisaient la demande électrique, j’ai découvert les modèles additifs généralisés (GAM), que je n’avais pas étudiés en cours. <a href="https://pierre.gaillard.me/doc/GaillardGoudeNedellec2015.pdf">Gaillard, Goude et Nedellec</a> les utilisent pour prévoir la demande. J’ai commencé par un cas plus simple, à une seule heure.</p>
+<figure class="image"><img src="../assets/rapports/consommation-electrique-temperature.png" alt="À 19 h, chaque point représente une journée d’apprentissage avant novembre 2024. La courbe utilise uniquement la température prévue." loading="lazy"><figcaption>À 19 h, chaque point représente une journée d’apprentissage avant novembre 2024. La courbe utilise uniquement la température prévue.</figcaption></figure>
+<p>À 19 h, la demande baisse fortement quand la température passe de 5 à 15 °C. La courbe s’aplatit ensuite et remonte légèrement par forte chaleur. À température égale, les points restent très dispersés. Un dimanche et un mardi à 10 °C n’ont aucune raison d’avoir la même consommation. Cette courbe décrit une association qui inclut aussi l’effet des saisons.</p>
+<p>Pour chaque heure, j’additionne maintenant trois courbes de température (instantanée, lissée et moyenne du jour), une courbe annuelle, des effets linéaires pour les consommations passées et des effets de calendrier. Les deux variables construites avec 15 et 20 °C sont exclues du GAM. Je découpe les courbes en morceaux de polynômes cubiques qui se raccordent aux nœuds. Une régression Ridge estime leurs coefficients en les pénalisant pour limiter les variations dues au bruit. C’est une version simple du GAM, avec une pénalité sur les coefficients.</p>
+<p>J’utilise la <strong>fonction de lien identité</strong>, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003BC;</mi></mrow></math>, où <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> désigne la consommation moyenne attendue pour une heure donnée, compte tenu des informations disponibles. Ce choix est implicite dans le code puisque j’ajuste Ridge directement sur la consommation en MW. Les effets s’additionnent donc en MW, même si la relation entre température et consommation est non linéaire.</p>
+<p>La courbe annuelle boucle en fin d’année. Je divise le nombre de jours écoulés depuis le 1er janvier par 365 ou 366. Au-delà des températures d’apprentissage, je prolonge chaque courbe par sa tangente. La pente aux extrêmes est fragile, car il y a peu de journées très froides ou très chaudes.</p>
+<h3 id="ce-que-jai-fait-pour-eviter-les-fuites">Ce que j’ai fait pour éviter les fuites</h3>
+<p>Pour chaque mois de novembre, je m’arrête 192 lignes avant le début de l’année à prévoir. Sur le passé restant, je reprends cinq blocs chronologiques de 2 160 heures avec le même écart de 192 lignes. Je découpe la table avant de séparer les 24 heures. Les moyennes, les échelles et les courbes sont ajustées sur l’apprentissage de chaque bloc. J’actualise les consommations passées au fil des jours, en m’arrêtant à 11 h la veille.</p>
+<p>Je compare 5, 8 et 12 nœuds et des pénalités de 0,1, 1 et 10. Les deux départs retiennent cinq nœuds. La pénalité passe de 10 en novembre 2023 à 1 en novembre 2024. Pour la comparaison sur les cinq blocs du rapport initial, je refais le choix sur les 32 880 heures antérieures au test. Je trouve cinq nœuds et une pénalité de 0,1. Ces derniers blocs servent à la fois au réglage et à la comparaison, ce qui peut embellir les scores.</p>
+<p>Tableau 6. MAE en MW et erreur absolue moyenne en pourcentage (MAPE), de novembre à octobre.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th style="text-align: right;">2023–2024</th>
+<th style="text-align: right;">2024–2025</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge initiale</td>
+<td style="text-align: right;">1 332 (2,72 %)</td>
+<td style="text-align: right;">1 484 (2,91 %)</td>
+</tr>
+<tr>
+<td>Boosting initial</td>
+<td style="text-align: right;">1 109 (2,21 %)</td>
+<td style="text-align: right;">1 216 (2,31 %)</td>
+</tr>
+<tr>
+<td>Boosting avec les fêtes</td>
+<td style="text-align: right;">1 110 (2,21 %)</td>
+<td style="text-align: right;">1 208 (2,29 %)</td>
+</tr>
+<tr>
+<td>Ridge par heure sans seuils</td>
+<td style="text-align: right;">1 309 (2,68 %)</td>
+<td style="text-align: right;">1 588 (3,09 %)</td>
+</tr>
+<tr>
+<td>GAM par heure</td>
+<td style="text-align: right;">1 005 (2,01 %)</td>
+<td style="text-align: right;">984 (1,89 %)</td>
+</tr>
+<tr>
+<td>GAM avec les fêtes</td>
+<td style="text-align: right;">993 (1,99 %)</td>
+<td style="text-align: right;">964 (1,85 %)</td>
+</tr>
+<tr>
+<td>GAM avec les vacances par zone</td>
+<td style="text-align: right;">1 012 (2,03 %)</td>
+<td style="text-align: right;">969 (1,86 %)</td>
+</tr>
+<tr>
+<td>GAM avec le calendrier de J−2 et J−7</td>
+<td style="text-align: right;">972 (1,94 %)</td>
+<td style="text-align: right;">940 (1,80 %)</td>
+</tr>
+<tr>
+<td>RTE corrigée par heure</td>
+<td style="text-align: right;">831 (1,70 %)</td>
+<td style="text-align: right;">914 (1,81 %)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour calculer la MAPE, je divise chaque erreur absolue par la consommation réelle de la même heure, puis je fais la moyenne des pourcentages. Une erreur de 1 000 MW vaut 2,5 % à 40 000 MW et 1,25 % à 80 000 MW. Cela explique comment RTE peut devancer le GAM avec décalages en MW et finir juste derrière en pourcentage.</p>
+<p>Dans le premier rapport, l’apprentissage allait jusqu’à la fin du 31 octobre. À midi le 31 octobre, je ne pouvais pas encore connaître les douze dernières heures de cette journée pour prévoir le 1er novembre. J’évite ce problème ici. La pause de 192 lignes décale aussi les 8 760 relevés servant à corriger RTE. Cela explique les 831 et 914 MW au lieu des 827 et 915 du tableau 4. Pour retrouver les erreurs du modèle initial, j’ai réutilisé les paramètres non arrondis du boosting. Ils avaient été choisis sur des blocs qui recouvrent une partie de ces années. Cette référence est rétrospective. Je retrouve 1 216 MW contre 1 219 dans ma note de départ, et 860 contre 857 pour la moyenne avec RTE. Je ne connais pas la cause précise de ces petits écarts.</p>
+<p>Pour séparer l’effet des courbes de celui du découpage, je retire les deux seuils aux deux régressions Ridge. Sur les <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/mise_a_jour/blocs.csv">cinq blocs communs</a>, la Ridge commune obtient 1 611 MW, la Ridge horaire 1 475 et le GAM 913. Le découpage aide, mais l’essentiel du gain apparaît quand je laisse les pentes varier avec la température et la saison.</p>
+<h3 id="quand-la-semaine-precedente-me-trompe">Quand la semaine précédente me trompe</h3>
+<p>Le lundi 6 janvier 2025, mon repère hebdomadaire est le lundi 30 décembre. Les deux lundis n’ont pas le même statut. J’indique désormais si J−2 et J−7 étaient fériés, faisaient le pont ou tombaient pendant les fêtes, et si ce statut a changé depuis. Je décale le calendrier de 48 et 168 heures avant de retirer les trous de la série. Ces dates sont connues la veille.</p>
+<p>Tableau 7. MAE en MW en 2024–2025. Un jour ordinaire est ici un jour hors fêtes, fériés et ponts, week-end compris.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th style="text-align: right;">Heures</th>
+<th style="text-align: right;">GAM</th>
+<th style="text-align: right;">Avec les décalages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jour ordinaire, J−7 férié</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">1 023</td>
+<td style="text-align: right;">774</td>
+</tr>
+<tr>
+<td>Jour particulier, J−7 ordinaire</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">1 686</td>
+<td style="text-align: right;">1 378</td>
+</tr>
+<tr>
+<td>Jour ordinaire, J−2 particulier</td>
+<td style="text-align: right;">336</td>
+<td style="text-align: right;">1 156</td>
+<td style="text-align: right;">774</td>
+</tr>
+<tr>
+<td>Jour particulier, J−2 ordinaire</td>
+<td style="text-align: right;">336</td>
+<td style="text-align: right;">972</td>
+<td style="text-align: right;">985</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sur les neuf jours de la première ligne, le biais passe de −576 à +63 MW. Un an plus tôt, sur huit jours, la MAE passait de 1 489 à 1 084 MW. À l’inverse, la dernière ligne se dégrade. J’aurais eu tort de corriger systématiquement les deux décalages dans le même sens.</p>
+<p>J’ai ensuite repris le GAM de base pour chaque ajout. L’indicateur du 21 décembre au 5 janvier fait passer l’erreur de ces seize jours de 2 382 à 2 074 MW. Le calendrier décalé donne 2 072 MW, encore loin des 1 424 de RTE. En août, le boosting initial garde l’avantage avec 768 MW contre 888 pour le GAM avec décalages et 889 pour RTE.</p>
+<p>Pour les zones A, B et C, j’ai converti les dates du <a href="https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/">calendrier scolaire officiel</a> en heure de Paris et exclu le jour de reprise. Pendant les vacances hors Noël, l’erreur passe de 963 à 960 MW en 2024–2025. Un an plus tôt, elle montait de 1 036 à 1 065 MW. Je retiens les décalages pour la suite de cette analyse. Ils améliorent chacun des cinq blocs et ramènent la MAE de 913 à 871 MW. Ce choix bénéficie du recul sur ces dates. L’historique commence en 2022 et ne contient que deux Noëls avant décembre 2024.</p>
+<h3 id="les-hypotheses-que-javais-laissees-de-cote">Les hypothèses que j’avais laissées de côté</h3>
+<p>J’avais oublié de préciser les hypothèses que je faisais en utilisant ces modèles. Certaines tiennent mal sur mes données. Pourquoi est-ce que je les utilise quand même ?</p>
+<p><strong>J−7 et les corrections de RTE.</strong> Recopier la semaine précédente suppose que deux journées de même nom se ressemblent. Noël donne un contre-exemple et explique pourquoi je garde J−7 comme repère. Pour corriger RTE, je suppose que son erreur moyenne se répète, globalement ou à chaque heure. Après correction horaire, le biais annuel de RTE passe de −234 à +200 MW entre les deux périodes. Le profil moyen aide, mais le niveau se déplace. Je ne connais pas les hypothèses internes du modèle de RTE.</p>
+<p><strong>Ridge et GAM.</strong> Ridge suppose que chaque variable numérique a une pente constante, une fois les autres fixées. Les anciens seuils assouplissaient cette hypothèse. Le GAM laisse varier la pente mais additionne les effets à chaque heure. Il suppose par exemple qu’un degré supplémentaire à 5 °C a le même effet le dimanche et le lundi à 19 h. Je n’ai pas vérifié cette égalité. Les températures sont aussi très liées entre elles. La pénalité stabilise la prévision, mais je ne peux pas isoler un effet causal de chaque température.</p>
+<p><strong>Forêt et boosting.</strong> La forêt fait la moyenne des réponses de nombreux arbres. Le boosting, y compris XGBoost, construit les arbres successivement pour corriger les erreurs restantes. Les deux peuvent apprendre des interactions sans imposer de droite. Ils ont besoin de situations comparables dans le passé et extrapolent mal au-delà des exemples observés. Deux Noëls offrent peu d’exemples. Je garde la forêt comme comparaison et le boosting parce qu’il reste utile en été.</p>
+<p><strong>Niveau et profil.</strong> Sur les cinq blocs, la variance de l’erreur moyenne du jour, répétée à chaque heure, représente 62 % de la variance des erreurs du GAM. J’ai donc estimé la moyenne quotidienne sur les journées complètes, puis les écarts horaires à cette moyenne. Je recentre les écarts prévus avant de les ajouter au niveau prévu. Cela suppose que j’arrive à estimer séparément ces deux composantes. La MAE passe de 913 à 910 MW, mais seul le deuxième bloc, qui couvre Noël, s’améliore. Je garde le GAM direct.</p>
+<p>Tableau 8. MAE en MW sur les mêmes heures de validation, arrondie au MW.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th style="text-align: right;">Bloc 1</th>
+<th style="text-align: right;">Bloc 2</th>
+<th style="text-align: right;">Bloc 3</th>
+<th style="text-align: right;">Bloc 4</th>
+<th style="text-align: right;">Bloc 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GAM direct</td>
+<td style="text-align: right;">769</td>
+<td style="text-align: right;">1 373</td>
+<td style="text-align: right;">1 059</td>
+<td style="text-align: right;">635</td>
+<td style="text-align: right;">731</td>
+</tr>
+<tr>
+<td>Niveau et profil</td>
+<td style="text-align: right;">788</td>
+<td style="text-align: right;">1 331</td>
+<td style="text-align: right;">1 062</td>
+<td style="text-align: right;">636</td>
+<td style="text-align: right;">732</td>
+</tr>
+<tr>
+<td>GAM avec décalages</td>
+<td style="text-align: right;">727</td>
+<td style="text-align: right;">1 331</td>
+<td style="text-align: right;">1 007</td>
+<td style="text-align: right;">575</td>
+<td style="text-align: right;">713</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Erreurs successives.</strong> Sur ces blocs, deux erreurs du GAM à une heure d’écart ont une corrélation de 0,94. Leur écart-type atteint 1 796 MW en hiver et 1 123 en été. L’indépendance et la variance constante ne sont donc pas crédibles ici. Comme l’expliquent <a href="https://otexts.com/fpp3/regression.html">Hyndman et Athanasopoulos</a>, la dépendance peut aussi signaler de l’information encore exploitable. Pour prévoir, je peux mesurer directement les erreurs sur des dates ultérieures. Pour juger la précision d’un coefficient, supposer les heures indépendantes me donnerait une confiance excessive. Je ne donne donc ni p-valeurs ni intervalles théoriques. Les marges empiriques de la première partie supposent elles aussi que les erreurs d’une saison à l’autre restent comparables. La couverture estivale de 85,2 % invite à la prudence.</p>
+<h3 id="mon-gam-est-il-meilleur-quand-la-demande-est-faible">Mon GAM est-il meilleur quand la demande est faible ?</h3>
+<p>J’ai classé les 8 757 heures de novembre 2024 à octobre 2025 selon la demande réelle, une fois les prévisions calculées. Chaque ligne compare le GAM avec décalages et RTE corrigée par heure sur les mêmes heures.</p>
+<p>Tableau 9. Erreur moyenne en MW (MAE) et en pourcentage (MAPE) selon la demande observée.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Demande en MW</th>
+<th style="text-align: right;">Heures</th>
+<th style="text-align: right;">GAM</th>
+<th style="text-align: right;">RTE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moins de 40 000</td>
+<td style="text-align: right;">1 358</td>
+<td style="text-align: right;">530 (1,45 %)</td>
+<td style="text-align: right;">707 (1,94 %)</td>
+</tr>
+<tr>
+<td>De 40 000 à moins de 50 000</td>
+<td style="text-align: right;">3 369</td>
+<td style="text-align: right;">710 (1,56 %)</td>
+<td style="text-align: right;">806 (1,79 %)</td>
+</tr>
+<tr>
+<td>De 50 000 à moins de 60 000</td>
+<td style="text-align: right;">2 193</td>
+<td style="text-align: right;">1 170 (2,13 %)</td>
+<td style="text-align: right;">926 (1,69 %)</td>
+</tr>
+<tr>
+<td>60 000 et plus</td>
+<td style="text-align: right;">1 837</td>
+<td style="text-align: right;">1 389 (2,09 %)</td>
+<td style="text-align: right;">1 252 (1,88 %)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sous 50 000 MW, mon GAM gagne dans les deux tranches. Au-dessus, RTE creuse assez l’écart pour gagner de 25 MW sur l’année. La MAPE donne plus de poids aux faibles demandes et le GAM repasse devant de seulement 0,009 point de pourcentage.</p>
+<p>En 2023–2024, RTE gagnait dans les quatre tranches, même sous 40 000 MW (596 contre 607 MW). À midi, la demande réelle du lendemain est inconnue. Ce découpage sert à comprendre mes erreurs.</p>
+<h3 id="ce-que-mon-modele-apporte-a-rte">Ce que mon modèle apporte à RTE</h3>
+<p>Sur 2024–2025, la corrélation des erreurs signées avec celles de RTE corrigée par heure vaut 0,26 pour le boosting, 0,27 pour le GAM et 0,28 pour le GAM avec décalages. Même si mon GAM a une MAE annuelle plus élevée que RTE, il peut atténuer certaines de ses erreurs.</p>
+<p>J’ai comparé le partage moitié-moitié à un poids appris sur l’année précédente. J’ai essayé les poids de 0 à 100 % par pas de 1 point, en gardant celui qui minimisait la MAE avant la coupure de 192 heures. Le reste du poids revient à RTE. Cette méthode suppose que l’avantage relatif de chaque prévision reste stable.</p>
+<p>Tableau 10. Combinaisons avec RTE corrigée par heure en 2024–2025. Les erreurs sont en MW.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Modèle associé à RTE</th>
+<th style="text-align: right;">Seul</th>
+<th style="text-align: right;">Moitié-moitié</th>
+<th style="text-align: right;">Poids du modèle</th>
+<th style="text-align: right;">MAE pondérée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boosting</td>
+<td style="text-align: right;">1 216</td>
+<td style="text-align: right;">860</td>
+<td style="text-align: right;">30 %</td>
+<td style="text-align: right;">824</td>
+</tr>
+<tr>
+<td>GAM</td>
+<td style="text-align: right;">984</td>
+<td style="text-align: right;">752</td>
+<td style="text-align: right;">35 %</td>
+<td style="text-align: right;">762</td>
+</tr>
+<tr>
+<td>GAM avec décalages</td>
+<td style="text-align: right;">940</td>
+<td style="text-align: right;">738</td>
+<td style="text-align: right;">38 %</td>
+<td style="text-align: right;">749</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sur l’année, la moyenne simple du GAM avec décalages et de RTE ramène la MAPE de 1,81 % à 1,43 % et la MAE de 914 à 738 MW.</strong> Pendant les fêtes, la combinaison fait moins bien que RTE seule avec 2,44 % contre 2,33 % (1 490 contre 1 424 MW). C’est précisément là que j’espérais gagner le plus.</p>
+<p>Pour mesurer l’incertitude, je soustrais les erreurs absolues heure par heure. Je conserve les 49 semaines complètes du lundi au dimanche, puis je tire 10 000 fois 49 semaines avec remise. Je garde ainsi ensemble les erreurs des deux méthodes et les heures voisines. Les semaines peuvent encore se ressembler et un seul hiver ne représente pas tous les hivers.</p>
+<p>Sur ces semaines, l’écart moyen entre la combinaison simple et RTE est de −181 MW. Les 95 % centraux des écarts obtenus par <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/mise_a_jour/bootstrap.csv">bootstrap</a> vont de −231 à −131 MW. Pour la pondération apprise face à la moyenne simple, ils vont de −2 à +26 MW. Je n’ai pas d’argument solide pour apprendre le poids du GAM sur une seule année.</p>
+<p><strong>Et les 1 064 contre 1 061 MW du départ ?</strong> Les deux moyennes seules ne permettent pas de départager les modèles. Pour chiffrer l’incertitude de ces 3 MW, il faudrait reprendre les erreurs appariées de l’année de test. Je l’ai laissée de côté. Sur les semaines antérieures, pour le même couple boosting et RTE à correction fixe, les bornes vont de +23 à +362 MW. Cette plage ne se transpose pas à l’année de test.</p>
+<h3 id="noel-2026-sur-des-jours-que-le-modele-navait-jamais-vus">Noël 2026, sur des jours que le modèle n’avait jamais vus</h3>
+<p>Fin décembre 2026, RTE a publié les relevés provisoires de Noël. C’était l’occasion d’essayer mes modèles sur des jours qui n’ont servi ni au réglage ni à l’analyse. Je garde les réglages choisis avec les données antérieures à novembre 2025, soit cinq nœuds et une pénalité de 0,1. J’apprends sur le passé jusqu’à 192 heures avant le 1er décembre 2026, puis je prévois les 28 jours suivants. Le calcul a été fait le 29 décembre, donc après coup, mais avec la météo telle qu’elle était prévue et la prévision J−1 publiée par RTE.</p>
+<figure class="image"><img src="../assets/rapports/consommation-electrique-noel_2026.png" alt="Les 24, 25 et 26 décembre 2026. Le modèle prévoit trop de consommation le soir du 24, puis pas assez le 26." loading="lazy"><figcaption>Les 24, 25 et 26 décembre 2026. Le modèle prévoit trop de consommation le soir du 24, puis pas assez le 26.</figcaption></figure>
+<p>Tableau 11. MAE en MW en décembre 2026.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Prévision</th>
+<th style="text-align: right;">24 décembre</th>
+<th style="text-align: right;">25 décembre</th>
+<th style="text-align: right;">26 décembre</th>
+<th style="text-align: right;">1er au 28 décembre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTE publiée</td>
+<td style="text-align: right;">852</td>
+<td style="text-align: right;">1 392</td>
+<td style="text-align: right;">1 008</td>
+<td style="text-align: right;">1 038</td>
+</tr>
+<tr>
+<td>RTE corrigée par heure</td>
+<td style="text-align: right;">1 000</td>
+<td style="text-align: right;">1 117</td>
+<td style="text-align: right;">1 046</td>
+<td style="text-align: right;">1 613</td>
+</tr>
+<tr>
+<td>Boosting</td>
+<td style="text-align: right;">2 799</td>
+<td style="text-align: right;">2 616</td>
+<td style="text-align: right;">1 590</td>
+<td style="text-align: right;">1 499</td>
+</tr>
+<tr>
+<td>GAM</td>
+<td style="text-align: right;">4 606</td>
+<td style="text-align: right;">3 283</td>
+<td style="text-align: right;">2 681</td>
+<td style="text-align: right;">1 552</td>
+</tr>
+<tr>
+<td>GAM avec décalages</td>
+<td style="text-align: right;">2 767</td>
+<td style="text-align: right;">1 891</td>
+<td style="text-align: right;">4 495</td>
+<td style="text-align: right;">1 476</td>
+</tr>
+<tr>
+<td>Moyenne du GAM avec décalages et de RTE corrigée</td>
+<td style="text-align: right;">1 736</td>
+<td style="text-align: right;">1 188</td>
+<td style="text-align: right;">2 014</td>
+<td style="text-align: right;">1 326</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le soir du réveillon.</strong> Le 24 décembre, l’erreur du GAM avec décalages vaut 1 842 MW jusqu’à 17 h, puis 5 542 MW à partir de 18 h. À 20 h, il prévoit 61,7 GW alors que la demande tombe à 55,3 GW. Pour lui, le 24 est un jour de fêtes comme les quinze autres. Rien ne lui indique que la soirée est différente.</p>
+<p><strong>Les décalages aident, puis ils trompent.</strong> Le calendrier de J−2 et J−7 réduit l’erreur du GAM d’environ 40 % les 24 et 25 décembre. Le 26, il fait l’inverse et la porte de 2 681 à 4 495 MW. Le modèle prévoit alors 4,5 GW de moins que la demande en moyenne. Je n’ai pas isolé la cause.</p>
+<p><strong>La température.</strong> La prévision météo était trop froide d’environ 1 °C les 24 et 25 décembre. Avec la température observée, que personne ne connaissait la veille, l’erreur du 24 passe de 2 767 à 2 016 MW. La météo explique donc une partie de l’écart, mais il reste 4 155 MW d’erreur dans la soirée.</p>
+<p><strong>La correction de RTE ne marche plus.</strong> De novembre 2025 à octobre 2026, RTE sous-estimait la demande chaque mois et ma correction ajoutait donc de la puissance. En novembre et en décembre, sa prévision publiée dépasse légèrement les relevés. Ma correction horaire fait alors monter son erreur de 1 038 à 1 613 MW. Je ne peux pas dire si RTE a changé. Mes données consolidées s’arrêtent fin octobre et je passe aux relevés en temps réel à la même date, ce qui peut aussi déplacer le biais.</p>
+<p>Sur ces 28 jours, RTE publiée fait mieux que ma combinaison. Le gain de 2024–2025 ne se retrouve pas. Quatre semaines avec Noël ne suffisent pas pour juger une année, et les relevés provisoires peuvent encore être révisés.</p>
+<h3 id="ce-qui-reste-a-verifier">Ce qui reste à vérifier</h3>
+<p>Je referai ces calculs quand RTE publiera les données consolidées de décembre. Cela dira si la correction a échoué à cause de RTE ou de la source. J’aimerais aussi tester une variable pour la soirée du 24 décembre. Je ne l’ajoute pas maintenant, car je la choisirais en connaissant déjà la réponse. Elle devra être jugée sur un autre Noël.</p>
+<p>À 19 h, il peut encore faire jour en été alors qu’il fait déjà nuit en hiver. J’aimerais tester un indicateur jour/nuit fondé sur les heures de lever et de coucher du soleil pour voir s’il apporte quelque chose au-delà de la saisonnalité déjà prise en compte par le GAM. Je pourrais ensuite ajouter la couverture nuageuse prévue la veille à midi pour mieux tenir compte des besoins d’éclairage en journée.</p>
+<p><a href="https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/previsions-de-consommation.html">RTE</a> actualise la prévision du lendemain plusieurs fois par jour et je ne connais pas l’heure de la version publiée. Les 738 MW de 2024–2025 et les scores de décembre 2026 restent donc rétrospectifs. Pour une vraie comparaison, il faudrait enregistrer chaque jour à midi la prévision de RTE et la mienne, avant de connaître la demande.</p>
+<p>Je reproduis cette mise à jour avec <code>python mise_a_jour.py</code>, et l’essai sur décembre 2026 avec <code>python noel_2026.py</code>. Les <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/mise_a_jour/periodes.csv">résultats par période</a> et les <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/mise_a_jour/reglages_blocs.csv">réglages</a> sont séparés des premiers calculs. Les extraits de code de la première partie correspondent à la version initiale. Les scores de décembre 2026 sont dans <a href="https://github.com/ermilsonn-derys1/consommation-electrique/blob/main/resultats/noel_2026/bilan.csv">bilan.csv</a>.</p>
+<h3 id="conclusion-de-la-mise-a-jour">Conclusion de la mise à jour</h3>
+<p>En revenant sur ce projet, je voulais comprendre où mon modèle se trompait. Le GAM par heure a fait passer l’erreur de 1 216 à 940 MW en 2024–2025, parce qu’il laisse l’effet de la température varier. Associé à RTE corrigée, il descendait à 738 MW contre 914 pour RTE seule.</p>
+<p>Décembre 2026 rappelle ce que valent ces chiffres. Sur des jours inconnus, la prévision publiée par RTE fait mieux que tous mes modèles sur l’ensemble du mois, et la correction horaire que je voulais essayer à la fin de ma première conclusion augmente son erreur. Un biais mesuré sur une année peut disparaître l’année suivante. Je ne l’appliquerais plus sans vérifier d’abord, sur les semaines les plus récentes, qu’il existe encore.</p>
+<p>Parmi mes modèles, le GAM avec décalages reste le meilleur sur le mois, de peu devant le boosting. RTE publiée est la référence à battre. Mon modèle sait maintenant qu’un jour de fête est différent. Il ne sait pas encore que le soir du 24 décembre ne ressemble à aucun autre.</p>
 <h2 id="sources-et-calculs">Sources et calculs</h2>
 <p>Les commandes se lancent depuis le dossier du projet après installation des dépendances du README.</p>
 <pre><code class="language-bash">python modele.py

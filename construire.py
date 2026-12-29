@@ -49,7 +49,9 @@ ACADEMIQUES = {
 TAILLES = {"sante-mentale-textes": " pleine", "consommation-electrique": " pleine", "fraude-bancaire": " pleine", "lol-partie-jouee": " large",
            "accidents-new-york": " moitie", "velos-washington": " moitie"}
 MASQUES = {"steam-seconde-chance", "lycees-valeur-ajoutee"}  # gardés en local, absents du site
-VISIBLES = sorted((p for p in PROJETS if p["depot"] not in MASQUES), key=lambda p: list(ACADEMIQUES).index(p["depot"]) if p["depot"] in ACADEMIQUES else -1)
+ORDRE = {depot: i for i, depot in enumerate(ACADEMIQUES)}
+VISIBLES = [p for p in PROJETS if p["depot"] not in MASQUES]
+VISIBLES.sort(key=lambda p: ORDRE.get(p["depot"], -1))
 
 
 def escape(texte):
@@ -67,7 +69,8 @@ def resultat(depot, fichier):
     chemin = DEPOTS / depot / "resultats" / fichier
     if fichier.endswith(".json"):
         return json.loads(chemin.read_text(encoding="utf-8"))
-    return list(csv.DictReader(chemin.open(encoding="utf-8")))
+    with chemin.open(encoding="utf-8") as source:
+        return list(csv.DictReader(source))
 
 
 def pourcent(valeur, l, signe=False):
@@ -80,9 +83,13 @@ def graphique(depot, l, legende):
     c = {"largeur": 460, "marge": 108}
     if depot == "lol-partie-jouee":
         avances = {(r["monde"], r["minute"]): float(r["avance_pour_90_bleu"]) * 1000 for r in resultat(depot, "pros_contre_soloq.csv")}
-        texte = lambda v: f"{round(v, -1):,.0f}".replace(",", " " if l == 0 else ",")
-        return barres([(f"{monde}, {minute} min", v, texte(v), monde == "SoloQ") for minute in ("15", "25") for monde in ("Pros", "SoloQ")
-                       for v in [avances[monde, minute]]], legende, **b, pas=48)
+        lignes = []
+        for minute in ("15", "25"):
+            for monde in ("Pros", "SoloQ"):
+                avance = avances[monde, minute]
+                texte = f"{round(avance, -1):,.0f}".replace(",", " " if l == 0 else ",")
+                lignes.append((f"{monde}, {minute} min", avance, texte, monde == "SoloQ"))
+        return barres(lignes, legende, **b, pas=48)
     if depot == "lycees-valeur-ajoutee":
         noms = (("Moins favorisés", "2e quart", "3e quart", "Plus favorisés"), ("Least privileged", "2nd quarter", "3rd quarter", "Most privileged"))[l]
         taux = resultat(depot, "merite.json")["moyennes_par_quart_social"]["taux_men_total"]
@@ -125,8 +132,11 @@ def graphique(depot, l, legende):
                        legende, list(enumerate(etiquettes)), (0, 5000), **c)
     if depot == "consommation-electrique":
         noms = {"Même heure, semaine d'avant": ("Semaine d’avant", "Previous week"), "Ridge": ("Régression Ridge", "Ridge regression"),
-                "RTE, corrigée du biais passé": ("RTE, biais retiré", "RTE, bias removed"), "Boosting, réglé": ("Mon modèle", "My model")}
+                "RTE, corrigée du biais passé": ("RTE, biais retiré", "RTE, bias removed"), "Boosting, réglé": ("Mon modèle", "My model"),
+                "rte_par_heure": ("RTE par heure", "RTE hourly bias")}
         erreurs = {r["modele"]: float(r["MAE"]) for r in resultat(depot, "test.csv")}
+        erreurs["rte_par_heure"] = next(float(r["MAE_MW"]) for r in resultat(depot, "diagnostic.csv")
+                                       if r["periode"] == "année" and r["modele"] == "rte_par_heure")
         texte = lambda v: f"{v:,.0f}".replace(",", " " if l == 0 else ",")
         return barres([(n[l], erreurs[c], texte(erreurs[c]), c == "Boosting, réglé") for c, n in noms.items()], legende, **b, pas=48)
     if depot == "steam-seconde-chance":
@@ -185,7 +195,7 @@ def accueil(l):
         entrees = "".join(
             f"<dt>{escape(nom)}</dt><dd>{f'<small>{escape(ou)}</small><br>' if ou else ''}{escape(texte)}</dd>" for nom, ou, texte in lignes)
         suite = f'<p><a href="https://www.linkedin.com/in/ermilsonn-derys/">{m("linkedin")}</a></p>' if i == 0 else ""
-        parcours.append((titre, f"<h3>{titre}</h3><dl>{entrees}</dl>{suite}"))
+        parcours.append(f"<h3>{titre}</h3><dl>{entrees}</dl>{suite}")
     corps = f"""<main class="planche">
 <section class="case pleine ouverture">
 <div><h1>Ermilsonn Derys</h1>
@@ -200,8 +210,8 @@ def accueil(l):
 {cases['academiques']}
 <section class="case pleine ia"><h2>{escape(m('ia_titre'))}</h2><div>{''.join(f"<p>{escape(t)}</p>" for t in m('ia'))}</div></section>
 <h2 class="titre" id="parcours">{m('parcours')}</h2>
-<section class="case moitie parcours">{parcours[0][1]}</section>
-<section class="case moitie parcours">{parcours[1][1]}<br>{parcours[2][1]}</section>
+<section class="case moitie parcours">{parcours[0]}</section>
+<section class="case moitie parcours">{parcours[1]}<br>{parcours[2]}</section>
 <section class="case pleine contact"><p>{escape(m('contact'))}</p><a href="mailto:{MAIL}">{MAIL}</a></section>
 </main>"""
     return page(l, m("titre"), m("dispo"), corps, l, "en/index.html" if l == 0 else "index.html")
@@ -217,7 +227,8 @@ def rapport(depot, racine):
 
     def garder(m):
         formules.append(en_mathml(m[2].strip(), display="block" if m[1] else "inline"))
-        return f"FORMULE{len(formules) - 1}FIN" if not m[1] else f"\n\nFORMULE{len(formules) - 1}FIN\n\n"
+        marqueur = f"FORMULE{len(formules) - 1}FIN"
+        return f"\n\n{marqueur}\n\n" if m[1] else marqueur
 
     # les formules sont mises de côté avant le Markdown, qui abîmerait les _ et les \\
     texte = re.sub(r"(\$\$)(.+?)\$\$", garder, texte, flags=re.S)
@@ -272,12 +283,13 @@ def projet(p, l):
 
 def main():
     for l in (0, 1):
-        (RACINE / DOSSIERS[l]).mkdir(parents=True, exist_ok=True)
-        (RACINE / ("index.html" if l == 0 else "en/index.html")).write_text(accueil(l), encoding="utf-8")
+        dossier = RACINE / DOSSIERS[l]
+        dossier.mkdir(parents=True, exist_ok=True)
+        (dossier.parent / "index.html").write_text(accueil(l), encoding="utf-8")
         for p in VISIBLES:
-            (RACINE / DOSSIERS[l] / f"{p['depot']}.html").write_text(projet(p, l), encoding="utf-8")
+            (dossier / f"{p['depot']}.html").write_text(projet(p, l), encoding="utf-8")
         for depot in MASQUES:
-            (RACINE / DOSSIERS[l] / f"{depot}.html").unlink(missing_ok=True)
+            (dossier / f"{depot}.html").unlink(missing_ok=True)
     for depot in MASQUES:
         for image in (RACINE / "assets" / "rapports").glob(f"{depot}-*"):
             image.unlink()

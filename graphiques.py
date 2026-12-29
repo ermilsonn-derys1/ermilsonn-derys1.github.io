@@ -41,7 +41,7 @@ def barres(lignes, legende, largeur=640, pas=38, marge=236):
     plus_grand = max(abs(v) for _, v, _, _ in lignes)
     negatif = min(0, min(v for _, v, _, _ in lignes))
     place = largeur - marge - 74
-    echelle = place / (plus_grand + abs(negatif)) if negatif else place / plus_grand
+    echelle = place / (plus_grand + abs(negatif))
     zero = marge + abs(negatif) * echelle
     morceaux = []
     for i, (nom, valeur, texte, en_avant) in enumerate(lignes):
