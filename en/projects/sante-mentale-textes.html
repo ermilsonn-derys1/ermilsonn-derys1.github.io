@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is counting words enough to classify mental health messages?</title>
+<meta name="description" content="Three models, from plain word counts to BERT, compared on the same texts.">
+<meta property="og:title" content="Is counting words enough to classify mental health messages?">
+<meta property="og:description" content="Three models, from plain word counts to BERT, compared on the same texts.">
+<meta property="og:image" content="https://ermilsonn-derys1.github.io/assets/photo.jpg">
+<link rel="alternate" hreflang="fr" href="../../projets/sante-mentale-textes.html">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<nav>
+<a href="../../en/index.html">Ermilsonn Derys</a>
+<a href="../../en/index.html#projets">Projects</a>
+<a href="../../en/index.html#parcours">Background</a>
+<a href="mailto:ermilsonnderys@gmail.com">Contact</a>
+<a href="../../projets/sante-mentale-textes.html" lang="fr">Français</a>
+</nav>
+<article>
+<h1>Is counting words enough to classify mental health messages?</h1>
+<p class="chapo">On 10,172 test texts, counting words gives a macro F1 score of 0.68. BERT, fine-tuned on the corpus, reaches 0.79. Most of its errors involve two categories, Depression and Suicidal.</p>
+<div class="chiffres"><div><b>0.79</b>macro F1 score with BERT, against 0.68 with word counts</div><div><b>50,860</b>texts kept after removing duplicates and conflicting labels</div><div><b>58%</b>of BERT’s errors mix up Depression and Suicidal</div></div>
+<figure><figcaption>Macro F1 score on the test texts, averaged over seven categories</figcaption><svg viewBox="0 0 460 196" role="img" aria-label="Macro F1 score on the test texts, averaged over seven categories"><rect x="190.0" y="10" width="196.0" height="48" fill="#e0243a" stroke="#111" stroke-width="2"><title>BERT : 0.79</title></rect><text x="180" y="39.0" text-anchor="end">BERT</text><text x="394.0" y="39.0" class="fort">0.79</text><rect x="190.0" y="70" width="169.7" height="48" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>Word counts : 0.68</title></rect><text x="180" y="99.0" text-anchor="end">Word counts</text><text x="367.7" y="99.0" class="fort">0.68</text><rect x="190.0" y="130" width="164.0" height="48" fill="#d6d6d6" stroke="#111" stroke-width="2"><title>GRU : 0.66</title></rect><text x="180" y="159.0" text-anchor="end">GRU</text><text x="362.0" y="159.0" class="fort">0.66</text></svg></figure>
+<h2>The data</h2><p>The corpus has 53,043 rows in seven categories. I removed repeated texts and those with conflicting labels, so that no identical text appears in both the training and test sets.</p><h2>The result</h2><p>The GRU reads words in order, yet it does worse than word counts, with 0.66 against 0.68. The two setups also differ in text length and class weighting, so this does not isolate the effect of word order. Pretrained BERT gains 10.6 points over word counts.</p><h2>The errors</h2><p>BERT labels 21% of the texts annotated Suicidal as Depression. This work compares methods and must not be used to assess a person.</p><h2>Where it comes from</h2><p>A solo project from my master’s degree in December 2025, corrected and retrained in December 2026.</p><h2 class="grand">Full report (in French)</h2>
+<div class="sommaire"><b>Contents</b><ol><li><a href="#les-donnees">Les données</a></li><li><a href="#le-critere">Le critère</a></li><li><a href="#les-trois-modeles">Les trois modèles</a></li><li><a href="#les-resultats">Les résultats</a></li><li><a href="#les-erreurs-de-bert">Les erreurs de BERT</a></li><li><a href="#regarder-les-mots-avec-lime">Regarder les mots avec LIME</a></li><li><a href="#les-limites">Les limites</a></li><li><a href="#pour-continuer">Pour continuer</a></li></ol></div>
+<div class="rapport" lang="fr"><p>Pour classer un message, le plus simple est de compter ses mots. On perd leur ordre, donc une partie du sens. J’ai voulu mesurer ce que l’on gagne avec des modèles qui lisent la phrase. J’en compare trois sur les mêmes textes. Le premier compte les mots, le deuxième les lit un par un, le troisième est BERT, déjà entraîné sur de grands corpus anglais.</p>
+<h2 id="les-donnees">Les données</h2>
+<p>Le corpus contient 53 043 lignes en anglais. Chacune porte une étiquette parmi sept : Normal, Depression, Suicidal, Anxiety, Bipolar, Stress et Personality disorder. L’étiquette vient du corpus. Ce n’est pas un diagnostic posé par un médecin.</p>
+<p>Dans ma première version, des textes identiques se retrouvaient à la fois dans l’entraînement et dans le test. Le modèle était donc en partie noté sur des textes déjà vus. J’ai corrigé ce point avant de tout réentraîner. Après nettoyage, j’écarte 78 lignes dont le même texte porte plusieurs étiquettes, puis 1 732 répétitions. Il reste 50 860 textes.</p>
+<p>Tableau 1. Répartition des textes retenus.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Catégorie</th>
+<th>Textes</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>15 902</td>
+<td>31,3 %</td>
+</tr>
+<tr>
+<td>Depression</td>
+<td>15 060</td>
+<td>29,6 %</td>
+</tr>
+<tr>
+<td>Suicidal</td>
+<td>10 614</td>
+<td>20,9 %</td>
+</tr>
+<tr>
+<td>Anxiety</td>
+<td>3 603</td>
+<td>7,1 %</td>
+</tr>
+<tr>
+<td>Bipolar</td>
+<td>2 501</td>
+<td>4,9 %</td>
+</tr>
+<tr>
+<td>Stress</td>
+<td>2 288</td>
+<td>4,5 %</td>
+</tr>
+<tr>
+<td>Personality disorder</td>
+<td>892</td>
+<td>1,8 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Je garde 70 % des textes pour l’entraînement, 10 % pour la validation et 20 % pour le test, avec les mêmes proportions de catégories dans chaque partie. Les vocabulaires et les poids des classes sont calculés sur l’entraînement seulement.</p>
+<h2 id="le-critere">Le critère</h2>
+<p>Trois catégories réunissent plus de 80 % des textes. Un modèle peut donc avoir une bonne exactitude en négligeant les autres. Je calcule le F1 de chaque catégorie, puis leur moyenne simple. C’est le macro-F1. Les 178 textes de test de Personality disorder y comptent autant que les 3 180 textes Normal.</p>
+<h2 id="les-trois-modeles">Les trois modèles</h2>
+<p><strong>Sac de mots.</strong> Chaque texte devient un vecteur de 20 000 compteurs, un par mot fréquent. Un classifieur linéaire apprend un coefficient par mot et par catégorie.</p>
+<p><strong>GRU bidirectionnel.</strong> Chaque mot devient un vecteur appris de 100 composantes. Deux réseaux de 128 unités lisent la suite, l’un du début vers la fin, l’autre en sens inverse. J’ai comparé deux longueurs maximales sur la validation. Avec 100 mots, le macro-F1 atteint 0,638, contre 0,605 avec 50 mots. Je garde 100 mots.</p>
+<p><strong>BERT.</strong> Je pars de <code>bert-base-uncased</code> et je l’affine pendant trois époques, sur 128 sous-mots au plus. Je conserve l’époque qui a le meilleur macro-F1 de validation.</p>
+<p>Tableau 2. BERT au fil des époques.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Époque</th>
+<th>Perte de validation</th>
+<th>Macro-F1 de validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0,640</td>
+<td>0,760</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0,671</td>
+<td>0,777</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0,811</td>
+<td>0,786</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le macro-F1 progresse encore à la troisième époque alors que la perte de validation augmente. Le modèle classe un peu mieux, mais se trompe avec plus d’assurance. Je ne lirais donc pas ses scores comme des probabilités fiables sans les recalibrer.</p>
+<h2 id="les-resultats">Les résultats</h2>
+<p>Tableau 3. Scores sur les 10 172 textes de test.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Macro-F1</th>
+<th>Exactitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sac de mots</td>
+<td>0,684</td>
+<td>0,756</td>
+</tr>
+<tr>
+<td>GRU</td>
+<td>0,661</td>
+<td>0,717</td>
+</tr>
+<tr>
+<td>BERT</td>
+<td>0,790</td>
+<td>0,811</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le GRU lit les mots dans l’ordre et fait pourtant moins bien que le comptage, de 2,3 points. Cela ne prouve pas que l’ordre des mots est inutile, car les deux configurations diffèrent sur d’autres points. Le GRU ne lit que les 100 premiers mots, alors que 36 % des textes sont plus longs. Il apprend aussi avec une perte qui donne plus de poids aux classes rares, ce que le modèle linéaire ne fait pas.</p>
+<p>BERT gagne 10,6 points sur le comptage. Il connaît déjà l’anglais avant de voir le corpus, alors que le GRU part de zéro avec 35 602 textes.</p>
+<p>Tableau 4. F1 par catégorie sur le test.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Catégorie</th>
+<th>Sac de mots</th>
+<th>GRU</th>
+<th>BERT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anxiety</td>
+<td>0,73</td>
+<td>0,77</td>
+<td>0,85</td>
+</tr>
+<tr>
+<td>Bipolar</td>
+<td>0,74</td>
+<td>0,71</td>
+<td>0,82</td>
+</tr>
+<tr>
+<td>Depression</td>
+<td>0,69</td>
+<td>0,58</td>
+<td>0,74</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>0,89</td>
+<td>0,91</td>
+<td>0,94</td>
+</tr>
+<tr>
+<td>Personality disorder</td>
+<td>0,56</td>
+<td>0,48</td>
+<td>0,74</td>
+</tr>
+<tr>
+<td>Stress</td>
+<td>0,48</td>
+<td>0,53</td>
+<td>0,71</td>
+</tr>
+<tr>
+<td>Suicidal</td>
+<td>0,69</td>
+<td>0,66</td>
+<td>0,72</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le gain est le plus net sur les deux catégories les plus rares, Stress et Personality disorder. Il est faible sur Suicidal, où BERT ne dépasse le comptage que de 3 points.</p>
+<h2 id="les-erreurs-de-bert">Les erreurs de BERT</h2>
+<figure class="image"><img src="../../assets/rapports/sante-mentale-textes-confusion_bert.png" alt="Prédictions de BERT sur les textes de test, par catégorie annotée" loading="lazy"><figcaption>Prédictions de BERT sur les textes de test, par catégorie annotée</figcaption></figure>
+<p>BERT se trompe sur 1 924 textes. Dans 1 123 cas, soit 58 % des erreurs, il confond Depression et Suicidal. Il classe en Suicidal 22 % des textes annotés Depression, et en Depression 21 % des textes annotés Suicidal.</p>
+<p>Les deux erreurs n’ont pas le même coût. La première crée une fausse alerte. La seconde laisse passer un message qui parle de suicide. Le macro-F1 les compte de la même façon, donc il ne suffirait pas à choisir un modèle pour un usage réel.</p>
+<h2 id="regarder-les-mots-avec-lime">Regarder les mots avec LIME</h2>
+<p>LIME retire des mots d’une phrase et observe comment le score change. Je l’ai essayé sur une phrase inventée, « i feel tired and sad today but talking with a friend helped », pour la catégorie Depression. BERT lui donne un score de 0,65, surtout à cause de « i » et « feel ». Le GRU donne 0,08, et « sad » y fait baisser le score, ce qui surprend.</p>
+<p>Une seule phrase ne permet pas de conclure. Elle montre quand même que BERT peut donner un score élevé à une phrase ordinaire où quelqu’un dit aller mieux.</p>
+<h2 id="les-limites">Les limites</h2>
+<ul>
+<li>Le corpus réunit plusieurs jeux de données publics. Un modèle peut reconnaître le style d’une source plutôt que l’état de la personne. Je ne l’ai pas mesuré.</li>
+<li>J’ai retiré les doublons exacts. Des textes presque identiques ou du même auteur peuvent encore se trouver dans l’entraînement et le test.</li>
+<li>Le nettoyage supprime la ponctuation, les chiffres et les émojis, qui portent parfois le ton.</li>
+<li>BERT ne voit que le début des textes longs. Environ 30 % des textes de test dépassent 128 sous-mots.</li>
+<li>Chaque modèle a été entraîné une seule fois. Je ne connais pas la variation due au tirage aléatoire.</li>
+</ul>
+<p>Ce travail compare des méthodes. Il ne doit pas servir à évaluer l’état d’une personne.</p>
+<h2 id="pour-continuer">Pour continuer</h2>
+<p>Je commencerais par entraîner le modèle linéaire avec la même perte pondérée que le GRU, pour que la comparaison porte vraiment sur l’ordre des mots. J’essaierais ensuite des textes plus longs avec BERT, puis un seuil propre à Suicidal, réglé sur la validation pour manquer moins de messages.</p></div>
+<p><small>Data : Sentiment Analysis for Mental Health, via Kaggle. Python, PyTorch, Hugging Face Transformers, scikit-learn, LIME.</small></p>
+<a class="depot" href="https://github.com/ermilsonn-derys1/sante-mentale-textes">See the code on GitHub</a>
+</article>
+<footer><a href="../index.html#projets">All projects</a></footer>
+</body>
+</html>

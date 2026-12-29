@@ -2,6 +2,34 @@
 
 PROJETS = [
     {
+        "depot": 'sante-mentale-textes',
+        "outils": 'Python, PyTorch, Hugging Face Transformers, scikit-learn, LIME',
+        "titre": ('Compter les mots suffit-il à classer des messages sur la santé mentale ?', 'Is counting words enough to classify mental health messages?'),
+        "resume": ('Trois modèles, du simple comptage de mots à BERT, comparés sur les mêmes textes.', 'Three models, from plain word counts to BERT, compared on the same texts.'),
+        "chapo": ('Sur 10 172 textes de test, compter les mots donne un macro-F1 de 0,68. BERT, affiné sur le corpus, atteint 0,79. Ses erreurs portent surtout sur deux catégories, Depression et Suicidal.', 'On 10,172 test texts, counting words gives a macro F1 score of 0.68. BERT, fine-tuned on the corpus, reaches 0.79. Most of its errors involve two categories, Depression and Suicidal.'),
+        "chiffres": [
+            ('0,79', '0.79', "de macro-F1 avec BERT, contre 0,68 en comptant les mots", 'macro F1 score with BERT, against 0.68 with word counts'),
+            ('50 860', '50,860', 'textes gardés après retrait des doublons et des étiquettes contradictoires', 'texts kept after removing duplicates and conflicting labels'),
+            ('58 %', '58%', 'des erreurs de BERT confondent Depression et Suicidal', "of BERT's errors mix up Depression and Suicidal"),
+        ],
+        "legende": ('Macro-F1 sur les textes de test, moyenne des sept catégories', 'Macro F1 score on the test texts, averaged over seven categories'),
+        "sections": (
+            [
+                ('Les données', 'Le corpus contient 53 043 lignes en sept catégories. J’ai retiré les textes répétés et ceux qui portaient plusieurs étiquettes, pour qu’aucun texte identique ne se retrouve à la fois dans l’entraînement et dans le test.'),
+                ('Le résultat', 'Le GRU lit les mots dans l’ordre et fait pourtant moins bien que le comptage, avec 0,66 contre 0,68. BERT gagne 10,6 points grâce à son préentraînement.'),
+                ('Les erreurs', 'BERT classe en Depression 21 % des textes annotés Suicidal. Ce travail compare des méthodes et ne doit pas servir à évaluer une personne.'),
+                ("D'où ça vient", 'Un projet de master mené seul en décembre 2025, corrigé et réentraîné en décembre 2026.'),
+            ],
+            [
+                ('The data', 'The corpus has 53,043 rows in seven categories. I removed repeated texts and those with conflicting labels, so that no identical text appears in both the training and test sets.'),
+                ('The result', 'The GRU reads words in order, yet it does worse than word counts, with 0.66 against 0.68. The two setups also differ in text length and class weighting, so this does not isolate the effect of word order. Pretrained BERT gains 10.6 points over word counts.'),
+                ('The errors', 'BERT labels 21% of the texts annotated Suicidal as Depression. This work compares methods and must not be used to assess a person.'),
+                ('Where it comes from', "A solo project from my master's degree in December 2025, corrected and retrained in December 2026."),
+            ],
+        ),
+        "source": ('Sentiment Analysis for Mental Health, via Kaggle', 'Sentiment Analysis for Mental Health, via Kaggle'),
+    },
+    {
         "depot": 'steam-seconde-chance',
         "outils": 'Python, SQL (SQLite), statsmodels, GitHub Actions',
         "titre": ("Jeux vidéo : qui se relève d'un lancement raté ?", 'Video games: who recovers from a failed launch?'),
@@ -242,7 +270,7 @@ PARCOURS = (
         ("Licence Mathématiques et applications", "Université Paris Cité, 2021 à 2024", "")]),
      ("Outils", [
         ("Au quotidien", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Aussi", "", "PySpark, R, DAX, Power Query, PyTorch (réseaux de neurones, projet de master)."),
+        ("Aussi", "", "PySpark, R, DAX, Power Query, PyTorch et Transformers (BERT, projet de master)."),
         ("En ce moment", "", "Formation personnelle aux LLM et au RAG, reprise progressive du deep learning avec PyTorch."),
         ("Langues", "", "Français, anglais (B2/C1).")])],
     [("Experience", [
@@ -257,7 +285,7 @@ PARCOURS = (
         ("Bachelor's in Mathematics and Applications", "Université Paris Cité, 2021 to 2024", "")]),
      ("Tools", [
         ("Every day", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Also", "", "PySpark, R, DAX, Power Query, PyTorch (neural networks, master's project)."),
+        ("Also", "", "PySpark, R, DAX, Power Query, PyTorch and Transformers (BERT, master's project)."),
         ("Right now", "", "Self-study of LLMs and RAG, gradually getting back into deep learning with PyTorch."),
         ("Languages", "", "French, English (B2/C1).")])],
 )

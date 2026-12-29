@@ -41,11 +41,12 @@ MOTS = {
 DOSSIERS = ("projets", "en/projects")
 # origine des projets d'études ; tous les autres sont personnels
 ACADEMIQUES = {
+    "sante-mentale-textes": ("Projet de master, décembre 2025", "Master's project, December 2025"),
     "fraude-bancaire": ("Projet de master, novembre 2025", "Master's project, November 2025"),
     "accidents-new-york": ("Projet de master, décembre 2024", "Master's project, December 2024"),
     "velos-washington": ("Projet de licence en groupe, mars 2024", "Bachelor's group project, March 2024"),
 }
-TAILLES = {"consommation-electrique": " pleine", "fraude-bancaire": " pleine", "lol-partie-jouee": " large",
+TAILLES = {"sante-mentale-textes": " pleine", "consommation-electrique": " pleine", "fraude-bancaire": " pleine", "lol-partie-jouee": " large",
            "accidents-new-york": " moitie", "velos-washington": " moitie"}
 MASQUES = {"steam-seconde-chance", "lycees-valeur-ajoutee"}  # gardés en local, absents du site
 VISIBLES = sorted((p for p in PROJETS if p["depot"] not in MASQUES), key=lambda p: list(ACADEMIQUES).index(p["depot"]) if p["depot"] in ACADEMIQUES else -1)
@@ -100,6 +101,11 @@ def graphique(depot, l, legende):
         valeurs = (r["cout_seuil_050"], r["cout_sans_modele"], r["cout_seuil_choisi"])
         texte = lambda v: f"{v:,.0f}".replace(",", " ") + " €" if l == 0 else f"€{v:,.0f}"
         return barres([(n, v, texte(v), i == 2) for i, (n, v) in enumerate(zip(noms, valeurs))], legende, **b, pas=60)
+    if depot == "sante-mentale-textes":
+        noms = {"BERT": ("BERT", "BERT"), "Sac de mots": ("Comptage de mots", "Word counts"), "GRU": ("GRU", "GRU")}
+        scores = {r["modele"]: float(r["macro_f1"]) for r in resultat(depot, "scores.csv")}
+        texte = lambda v: f"{v:.2f}".replace(".", "," if l == 0 else ".")
+        return barres([(n[l], scores[c], texte(scores[c]), c == "BERT") for c, n in noms.items()], legende, **b, pas=60)
     if depot == "delinquance-departements":
         noms = {
             "Violences sexuelles": "Sexual violence", "Violences physiques intrafamiliales": "Domestic violence",
