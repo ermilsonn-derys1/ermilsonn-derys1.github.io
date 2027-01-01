@@ -31,11 +31,11 @@ MOTS = {
     "ia": (("Depuis septembre, j'enseigne les maths en première et en terminale. Expliquer me plaît depuis longtemps : pendant toute ma scolarité, j'ai aidé mes camarades.",
             "Pendant mes études, je suis souvent resté bloqué sur des problèmes de maths sans correction. Il fallait creuser jusqu'à trouver. J'ai retrouvé ça en stage, avec en plus des collègues à aider et qui m'aidaient en retour. C'est ce qui m'a fait aimer la data, et c'est ce que je cherche dans mon prochain poste.",
             "Mes projets partent de mes études ou de sujets qui me parlent, comme League of Legends, auquel j'ai longtemps joué. Je lis aussi beaucoup de mangas, One Piece et Hajime no Ippo en tête.",
-            "Je code mes projets en Python, avec l'IA comme assistant pour aller plus vite, chercher des données ou m'aider sur les textes. Les sujets, les angles et les choix viennent de moi."),
+            "J'ai aussi travaillé en R et en SAS pendant mes études. Je code mes projets en Python, avec l'IA comme assistant pour aller plus vite, chercher des données ou m'aider sur les textes. Les sujets, les angles et les choix viennent de moi."),
            ("Since September I have been teaching maths to students in their final two years of high school. I have long enjoyed explaining things: throughout school, I helped my classmates.",
             "During my studies, I often got stuck on maths problems that came without a solution. I had to dig until I found it. My internship gave me the same thing, plus colleagues to help and who helped me in return. That is what made me love data, and it is what I am looking for in my next job.",
             "My projects come from my studies or from subjects I care about, like League of Legends, which I played for years. I also read a lot of manga, with One Piece and Hajime no Ippo at the top.",
-            "I code my projects in Python, with AI as an assistant to work faster, find data or help with the writing. The subjects, angles and choices are mine.")),
+            "I also used R and SAS during my studies. I code my projects in Python, with AI as an assistant to work faster, find data or help with the writing. The subjects, angles and choices are mine.")),
     "linkedin": ("Le parcours complet est sur LinkedIn", "Full background on LinkedIn"),
 }
 DOSSIERS = ("projets", "en/projects")

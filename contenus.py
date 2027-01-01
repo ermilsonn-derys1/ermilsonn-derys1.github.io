@@ -230,7 +230,7 @@ PROJETS = [
     },
     {
         "depot": 'velos-washington',
-        "outils": 'Python, statsmodels',
+        "outils": 'SAS, Python, statsmodels',
         "titre": ('Vélos à Washington : deux publics, deux semaines', 'Bikes in Washington: two crowds, two weeks'),
         "resume": ('Deux modèles de comptage pour comprendre les trajets et prévoir leur nombre.', 'Two count models for understanding and predicting daily rentals.'),
         "chapo": ('À Washington, les jours travaillés sont associés à 31 % de locations supplémentaires chez les abonnés et à 59 % de moins chez les occasionnels. Les données décrivent les trajets sans en donner le motif.', 'On working days in Washington, members rent 31% more bikes and casual users rent 59% fewer, after adjustment. The data do not record trip purpose.'),
