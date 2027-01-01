@@ -271,7 +271,7 @@ PARCOURS = (
         ("Licence Mathématiques et applications", "Université Paris Cité, 2021 à 2024", "")]),
      ("Outils", [
         ("Au quotidien", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Aussi", "", "PySpark, R, DAX, Power Query, PyTorch et Transformers (BERT, projet de master)."),
+        ("Aussi", "", "PySpark, R, SAS, DAX, Power Query, PyTorch et Transformers (BERT, projet de master)."),
         ("En ce moment", "", "Formation personnelle aux LLM et au RAG, reprise progressive du deep learning avec PyTorch."),
         ("Langues", "", "Français, anglais (B2/C1).")])],
     [("Experience", [
@@ -286,7 +286,7 @@ PARCOURS = (
         ("Bachelor's in Mathematics and Applications", "Université Paris Cité, 2021 to 2024", "")]),
      ("Tools", [
         ("Every day", "", "Python (pandas, scikit-learn, CatBoost, statsmodels), SQL, Power BI, Git."),
-        ("Also", "", "PySpark, R, DAX, Power Query, PyTorch and Transformers (BERT, master's project)."),
+        ("Also", "", "PySpark, R, SAS, DAX, Power Query, PyTorch and Transformers (BERT, master's project)."),
         ("Right now", "", "Self-study of LLMs and RAG, gradually getting back into deep learning with PyTorch."),
         ("Languages", "", "French, English (B2/C1).")])],
 )
